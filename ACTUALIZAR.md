@@ -11,7 +11,14 @@ La web se publica sola: cada vez que subes un cambio a GitHub, Vercel la vuelve 
 
 Para subir una imagen: entra a la carpeta `img`, pulsa **Add file → Upload files**, arrastra la imagen y pulsa **Commit changes**.
 
-## Opción B: desde tu computador
+## Opción B: con GitHub Desktop
+
+1. Edita los archivos en la carpeta `Escritorio\PROYECTOS IA\chile-tejidos`.
+2. En GitHub Desktop, los cambios aparecen en la pestaña **Changes**.
+3. Abajo a la izquierda escribe un resumen (ej. "Nuevo patrón de bufanda") y pulsa **Commit to main**.
+4. Arriba pulsa **Push origin**. Listo.
+
+## Opción C: desde PowerShell
 
 La carpeta está en `Escritorio\PROYECTOS IA\chile-tejidos`.
 
