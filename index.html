@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chile Tejidos</title>
+  <meta name="description" content="Aprenda a tejer a palillos con instrucciones grandes, claras y para escuchar. Patrones paso a paso." />
+  <link rel="icon" type="image/svg+xml" href="img/logo-icono.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lora:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="saltar" href="#vista">Ir al contenido</a>
+
+  <header class="cabecera">
+    <div class="marco cabecera__fila">
+      <a class="marca" href="#inicio">
+        <svg viewBox="-52 -52 104 104" aria-hidden="true"><line x1="-44" y1="-30" x2="22" y2="44" stroke="var(--salvia)" stroke-width="4.5" stroke-linecap="round"/><line x1="26" y1="-38" x2="-30" y2="46" stroke="var(--salvia)" stroke-width="4.5" stroke-linecap="round"/><circle cx="-45" cy="-31" r="5" fill="var(--salvia)"/><circle cx="27" cy="-39" r="5" fill="var(--salvia)"/><g transform="translate(-6 -4) scale(.92)"><path d="M2-30C12-46 32-47 42-38C30-29 15-27 2-30Z" fill="var(--salvia)"/><path d="M0-30C-22-28-31 8-25 32L-12 24L0 37L12 24L25 32C31 8 22-28 0-30Z" fill="var(--burdeo)"/><path d="M-9-22C-13 0-13 16-11 23M9-22C13 0 13 16 11 23M0-26V30" stroke="var(--papel)" stroke-width="2" fill="none" opacity=".55"/></g><circle cx="32" cy="30" r="15" fill="var(--burdeo)"/><path d="M18 26C26 30 36 30 46 24M19 36C27 40 37 40 45 34M28 16C24 24 25 36 30 45" stroke="var(--papel)" stroke-width="1.8" fill="none" opacity=".75"/><path d="M18 28C8 34 0 34 -6 26" stroke="var(--burdeo)" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+        <span>Chile Tejidos</span>
+      </a>
+      <div class="letra" role="group" aria-label="Tamaño de la letra">
+        <span class="letra__t">Letra</span>
+        <button type="button" data-letra="0" aria-label="Letra normal">A</button>
+        <button type="button" data-letra="1" aria-label="Letra grande" class="l1">A</button>
+        <button type="button" data-letra="2" aria-label="Letra muy grande" class="l2">A</button>
+      </div>
+    </div>
+    <nav class="marco menu" aria-label="Menú principal">
+      <a href="#inicio" data-menu="inicio">Inicio</a>
+      <a href="#aprender" data-menu="aprender">Aprender</a>
+      <a href="#patrones" data-menu="patrones">Patrones</a>
+      <a href="#tienda" data-menu="tienda">Tienda</a>
+    </nav>
+  </header>
+
+  <main id="vista" tabindex="-1"></main>
+
+  <footer class="pie">
+    <div class="marco">
+      <p><strong>Chile Tejidos</strong> · Aprender a tejer con calma.</p>
+      <p class="pie__f" id="fuentes"></p>
+    </div>
+  </footer>
+
+  <script src="js/data-dos-agujas.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
