@@ -1,10 +1,10 @@
-# Cómo actualizar la web Chile Tejidos
+﻿# Cómo actualizar la web Chile Tejidos
 
 La web se publica sola: cada vez que subes un cambio a GitHub, Vercel la vuelve a publicar en más o menos 1 minuto.
 
 ## Opción A: desde el navegador (lo más simple)
 
-1. Entra a https://github.com/infoguzman-svg/chile-tejidos
+1. Entra a https://github.com/infoguzman-svg/Tejidos
 2. Abre el archivo que quieres cambiar y pulsa el lápiz (Edit).
 3. Haz el cambio y abajo pulsa **Commit changes**.
 4. Espera un minuto y recarga la web.
