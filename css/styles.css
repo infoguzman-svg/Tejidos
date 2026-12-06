@@ -14,6 +14,10 @@
   --hilo: #9a3f4d;
   --hilo-fondo: #f1e6dc;
   --sombra: 0 2px 10px rgb(60 40 30 / 8%);
+  --n0-borde: #b9d8b0; --n0-texto: #3b5a36; --n0-a: #f6fbf4; --n0-b: #eef6ea;
+  --n1-borde: #b3cfe0; --n1-texto: #2c5069; --n1-a: #f5f9fb; --n1-b: #ecf3f8;
+  --n2-borde: #e6cf8f; --n2-texto: #6b5417; --n2-a: #fdfaf0; --n2-b: #faf2dc;
+  --n3-borde: #e8b59c; --n3-texto: #8a3a22; --n3-a: #fef7f2; --n3-b: #fbebe1;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -21,12 +25,20 @@
     --bg: #1d1918; --papel: #272120; --tinta: #f6eee6; --suave: #cfc2b6; --linea: #4a3f3a;
     --burdeo: #e7a3ad; --burdeo-claro: #3d2528; --salvia: #b9c9ad; --salvia-claro: #2c3329;
     --hilo: #e7a3ad; --hilo-fondo: #302624; --sombra: none; color-scheme: dark;
+    --n0-borde: #557a4c; --n0-texto: #c4e0bb; --n0-a: #232b21; --n0-b: #283326;
+    --n1-borde: #4f7290; --n1-texto: #bcd6ea; --n1-a: #212830; --n1-b: #253038;
+    --n2-borde: #8a7330; --n2-texto: #ecd9a0; --n2-a: #2c2819; --n2-b: #332d1b;
+    --n3-borde: #96543c; --n3-texto: #f0c2ad; --n3-a: #2f221d; --n3-b: #382621;
   }
 }
 :root[data-theme="dark"] {
   --bg: #1d1918; --papel: #272120; --tinta: #f6eee6; --suave: #cfc2b6; --linea: #4a3f3a;
   --burdeo: #e7a3ad; --burdeo-claro: #3d2528; --salvia: #b9c9ad; --salvia-claro: #2c3329;
   --hilo: #e7a3ad; --hilo-fondo: #302624; --sombra: none; color-scheme: dark;
+  --n0-borde: #557a4c; --n0-texto: #c4e0bb; --n0-a: #232b21; --n0-b: #283326;
+  --n1-borde: #4f7290; --n1-texto: #bcd6ea; --n1-a: #212830; --n1-b: #253038;
+  --n2-borde: #8a7330; --n2-texto: #ecd9a0; --n2-a: #2c2819; --n2-b: #332d1b;
+  --n3-borde: #96543c; --n3-texto: #f0c2ad; --n3-a: #2f221d; --n3-b: #382621;
 }
 
 html { font-size: 100%; }
@@ -144,6 +156,15 @@ svg.textura path { stroke: var(--hilo); stroke-width: 2.4; fill: none; stroke-li
 .niveles a { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 10px 20px; border-radius: 99px; border: 2px solid var(--linea); background: var(--papel); color: var(--tinta); font-weight: 700; font-size: 1.1rem; text-decoration: none; }
 .niveles a:hover, .niveles a:focus-visible { border-color: var(--burdeo); color: var(--burdeo); }
 .niveles a span { background: var(--salvia-claro); color: var(--salvia); border-radius: 99px; padding: 0 9px; font-size: .95rem; }
+/* Niveles: paleta "discreta con borde" (verde, azulino, amarillo, colorado suaves) */
+.nivel-0 { --nb: var(--n0-borde); --nt: var(--n0-texto); --na: var(--n0-a); --nf: var(--n0-b); }
+.nivel-1 { --nb: var(--n1-borde); --nt: var(--n1-texto); --na: var(--n1-a); --nf: var(--n1-b); }
+.nivel-2 { --nb: var(--n2-borde); --nt: var(--n2-texto); --na: var(--n2-a); --nf: var(--n2-b); }
+.nivel-3 { --nb: var(--n3-borde); --nt: var(--n3-texto); --na: var(--n3-a); --nf: var(--n3-b); }
+.etiqueta--nivel[class*="nivel-"] { background: linear-gradient(135deg, var(--na), var(--nf)); color: var(--nt); box-shadow: inset 0 0 0 2px var(--nb); }
+.niveles a[class*="nivel-"] { background: linear-gradient(135deg, var(--na), var(--nf)); border-color: var(--nb); color: var(--nt); }
+.niveles a[class*="nivel-"]:hover, .niveles a[class*="nivel-"]:focus-visible { border-color: var(--nt); color: var(--nt); }
+.niveles a[class*="nivel-"] span { background: var(--papel); color: var(--nt); box-shadow: inset 0 0 0 1.5px var(--nb); }
 .nivel { scroll-margin-top: 20px; }
 .nivel > .suave { margin-top: -6px; margin-bottom: 16px; }
 

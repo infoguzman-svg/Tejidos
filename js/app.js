@@ -13,6 +13,7 @@
     ["Intermedio", "Lee un patrón con soltura y quiere aprender técnicas nuevas."],
     ["Avanzado", "Proyectos con varias piezas, formas y terminaciones finas."],
   ];
+  function claseNivel(n) { for (var i = 0; i < NIVELES.length; i++) if (NIVELES[i][0] === n) return " nivel-" + i; return ""; }
   // Todos los patrones juntos, cada uno sabe de qué técnica es.
   var TODOS = [];
   Object.keys(TECNICAS).forEach(function (t) {
@@ -330,7 +331,7 @@
   function bloqueado(p) { return p.precio > 0 && !C.tiene(p.id); }
   function tarjeta(p, sinTecnica) {
     return '<a class="tarjeta" href="#patron/' + p.id + '">' + (p.foto ? foto(p, "foto foto--tarjeta") : "") + textura(tipoDe(p), 20, 10) +
-      '<div><div class="etiquetas"><span class="etiqueta">' + esc(p.nivel) + "</span>" +
+      '<div><div class="etiquetas"><span class="etiqueta etiqueta--nivel' + claseNivel(p.nivel) + '">' + esc(p.nivel) + "</span>" +
       (sinTecnica ? "" : '<span class="etiqueta etiqueta--tec">' + esc(TECNICAS[p.tecnica].nombre) + "</span>") +
       etiquetaPrecio(p) + "</div>" +
       "<h3>" + esc(p.titulo) + "</h3><p>" + esc(p.descripcion) + "</p><i>" + (p.precio && !C.tiene(p.id) ? "Ver detalles y comprar →" : "Ver patrón →") + "</i></div></a>";
@@ -355,7 +356,7 @@
       "<h1>Patrones de " + esc(TECNICAS[t].nombre.toLowerCase()) + '</h1><p class="suave">Todos se pueden imprimir y escuchar. Toque un nivel para ir directo.</p>' +
       '<nav class="niveles" aria-label="Niveles">' + NIVELES.map(function (n, i) {
         var k = lista.filter(function (p) { return p.nivel === n[0]; }).length;
-        return k ? '<a href="#patrones/' + t + '/nivel-' + i + '">' + esc(n[0]) + " <span>" + k + "</span></a>" : "";
+        return k ? '<a class="nivel-' + i + '" href="#patrones/' + t + '/nivel-' + i + '">' + esc(n[0]) + " <span>" + k + "</span></a>" : "";
       }).join("") + "</nav>";
     NIVELES.forEach(function (n, i) {
       var del = lista.filter(function (p) { return p.nivel === n[0]; });
@@ -391,7 +392,7 @@
       : '<button class="boton boton--escuchar" type="button" id="escuchar-todo" aria-pressed="false">' + ICONO_PLAY + " Escuchar el patrón</button>" +
         '<button class="boton" type="button" id="imprimir">Imprimir o guardar en PDF</button>';
     var cabeza = '<div class="marco vista">' + (volver || '<a class="volver" href="#patrones/' + p.tecnica + '">← Volver a los patrones de ' + esc(TECNICAS[p.tecnica].nombre.toLowerCase()) + "</a>") +
-      '<div class="ficha-cabeza"><div><div class="etiquetas"><span class="etiqueta">' + esc(p.nivel) + '</span> <span class="etiqueta etiqueta--tec">' + esc(TECNICAS[p.tecnica].nombre) + "</span> " +
+      '<div class="ficha-cabeza"><div><div class="etiquetas"><span class="etiqueta etiqueta--nivel' + claseNivel(p.nivel) + '">' + esc(p.nivel) + '</span> <span class="etiqueta etiqueta--tec">' + esc(TECNICAS[p.tecnica].nombre) + "</span> " +
       etiquetaPrecio(p) + "</div><h1>" + esc(p.titulo) + '</h1><p class="suave">' + esc(p.descripcion) + "</p>" +
       '<div class="acciones"><div class="botones">' + acciones + "</div>" + (p.foto ? muestraMini(p) : "") + "</div></div>" +
       (p.foto ? foto(p, "foto foto--ficha") : "") + textura(tipoDe(p), 18, 12) + "</div>" +
