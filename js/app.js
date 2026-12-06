@@ -282,6 +282,12 @@
     return '<figure class="' + clase + '"><img src="' + esc(p.foto) + '" alt="' + esc(p.titulo) + ', imagen referencial" loading="lazy" ' +
       'onerror="this.parentNode.classList.add(\'sin-foto\')"><figcaption>Imagen referencial</figcaption></figure>';
   }
+  // Muestra pequeña del punto principal, para saber qué tejido se está siguiendo
+  function muestraMini(p) {
+    var pt = porId(T[p.tecnica].puntos, p.punto);
+    return '<figure class="muestra-mini">' + textura(tipoDe(p), 9, 9) +
+      "<figcaption><small>Punto principal</small>" + esc(pt ? pt.nombre : "") + "</figcaption></figure>";
+  }
   function tarjeta(p, sinTecnica) {
     return '<a class="tarjeta" href="#patron/' + p.id + '">' + (p.foto ? foto(p, "foto foto--tarjeta") : "") + textura(tipoDe(p), 20, 10) +
       '<div><div class="etiquetas"><span class="etiqueta">' + esc(p.nivel) + "</span>" +
@@ -339,8 +345,9 @@
     return '<div class="marco vista"><a class="volver" href="#patrones/' + p.tecnica + '">← Volver a los patrones de ' + esc(TECNICAS[p.tecnica].nombre.toLowerCase()) + "</a>" +
       '<div class="ficha-cabeza"><div><div class="etiquetas"><span class="etiqueta">' + esc(p.nivel) + '</span> <span class="etiqueta etiqueta--tec">' + esc(TECNICAS[p.tecnica].nombre) + '</span> <span class="etiqueta etiqueta--precio">' +
       (p.precio ? pesos(p.precio) : "Gratis") + "</span></div><h1>" + esc(p.titulo) + '</h1><p class="suave">' + esc(p.descripcion) + "</p>" +
-      '<div class="botones"><button class="boton boton--escuchar" type="button" id="escuchar-todo" aria-pressed="false">' + ICONO_PLAY + " Escuchar el patrón</button>" +
-      '<button class="boton" type="button" id="imprimir">Imprimir o guardar en PDF</button></div></div>' + (p.foto ? foto(p, "foto foto--ficha") : "") + textura(tipoDe(p), 18, 12) + "</div>" +
+      '<div class="acciones"><div class="botones"><button class="boton boton--escuchar" type="button" id="escuchar-todo" aria-pressed="false">' + ICONO_PLAY + " Escuchar el patrón</button>" +
+      '<button class="boton" type="button" id="imprimir">Imprimir o guardar en PDF</button></div>' + (p.foto ? muestraMini(p) : "") + "</div></div>" +
+      (p.foto ? foto(p, "foto foto--ficha") : "") + textura(tipoDe(p), 18, 12) + "</div>" +
       '<div class="ficha"><section><h3>Materiales</h3>' + lista(p.materiales) + "</section>" +
       "<section><h3>Tamaño</h3><p>" + esc(p.tamano) + "</p></section>" +
       "<section><h3>Muestra</h3><p>" + esc(p.muestra) + "</p></section></div>" +
