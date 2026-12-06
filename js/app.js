@@ -278,15 +278,56 @@
   }
 
   // Foto ilustrativa del patrón (si existe). Si no carga, se muestra el dibujo del punto.
+  var ICONO_LUPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  var BOTON_AMPLIAR = '<button type="button" class="ampliar">' + ICONO_LUPA + "<span>Ampliar</span></button>";
+
+  // Vista grande (zoom) de la foto o de la muestra del punto
+  function ampliar(p, que) {
+    detener();
+    var cont, pt = porId(T[p.tecnica].puntos, p.punto);
+    if (que === "foto") cont = '<div class="zoom__marco"><img src="' + esc(p.foto) + '" alt="' + esc(p.titulo) + ', imagen referencial"></div>' +
+      '<p class="zoom__pie">' + esc(p.titulo) + ' · Imagen referencial<br><span class="zoom__ayuda">Toque la foto para acercar más. Tóquela otra vez para volver.</span></p>';
+    else cont = '<div class="zoom__punto">' + textura(tipoDe(p), 16, 12) + "</div>" +
+      '<div class="zoom__pie"><b>' + esc(pt ? pt.nombre : "") + "</b>" + (pt && pt.como ? "<ol>" + pt.como.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ol>" : "") + "</div>";
+    var d = document.createElement("div");
+    d.className = "zoom";
+    d.setAttribute("role", "dialog");
+    d.setAttribute("aria-modal", "true");
+    d.setAttribute("aria-label", que === "foto" ? "Foto ampliada" : "Punto ampliado");
+    d.innerHTML = '<div class="zoom__caja"><button type="button" class="zoom__cerrar">✕ Cerrar</button>' + cont + "</div>";
+    var antes = document.activeElement;
+    function cerrar() {
+      d.remove();
+      document.removeEventListener("keydown", tecla);
+      document.documentElement.classList.remove("con-zoom");
+      if (antes) antes.focus();
+    }
+    function tecla(e) { if (e.key === "Escape") cerrar(); }
+    d.addEventListener("click", function (e) {
+      if (e.target === d || e.target.closest(".zoom__cerrar")) cerrar();
+      else if (e.target.tagName === "IMG") {
+        var m = e.target.parentNode, r = e.target.getBoundingClientRect();
+        var fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+        m.classList.toggle("grande");
+        if (m.classList.contains("grande")) { m.scrollLeft = fx * m.scrollWidth - m.clientWidth / 2; m.scrollTop = fy * m.scrollHeight - m.clientHeight / 2; }
+      }
+    });
+    document.addEventListener("keydown", tecla);
+    document.body.appendChild(d);
+    document.documentElement.classList.add("con-zoom");
+    d.querySelector(".zoom__cerrar").focus();
+  }
+
   function foto(p, clase) {
     return '<figure class="' + clase + '"><img src="' + esc(p.foto) + '" alt="' + esc(p.titulo) + ', imagen referencial" loading="lazy" ' +
-      'onerror="this.parentNode.classList.add(\'sin-foto\')"><figcaption>Imagen referencial</figcaption></figure>';
+      'onerror="this.parentNode.classList.add(\'sin-foto\')"><figcaption>Imagen referencial</figcaption>' +
+      (clase.indexOf("ficha") >= 0 ? BOTON_AMPLIAR : "") + "</figure>";
   }
   // Muestra pequeña del punto principal, para saber qué tejido se está siguiendo
   function muestraMini(p) {
     var pt = porId(T[p.tecnica].puntos, p.punto);
-    return '<figure class="muestra-mini">' + textura(tipoDe(p), 9, 9) +
-      "<figcaption><small>Punto principal</small>" + esc(pt ? pt.nombre : "") + "</figcaption></figure>";
+    return '<figure class="muestra-mini" data-ampliar="punto">' + textura(tipoDe(p), 9, 9) +
+      "<figcaption><small>Punto principal</small>" + esc(pt ? pt.nombre : "") + "</figcaption>" + BOTON_AMPLIAR + "</figure>";
   }
   function tarjeta(p, sinTecnica) {
     return '<a class="tarjeta" href="#patron/' + p.id + '">' + (p.foto ? foto(p, "foto foto--tarjeta") : "") + textura(tipoDe(p), 20, 10) +
@@ -432,6 +473,11 @@
       if (!chk.checked && k >= 0) hechas.splice(k, 1);
       guardar(CLAVE, hechas);
     });
+    if (h[0] === "patron" && item) {
+      vista.querySelectorAll(".foto--ficha, .muestra-mini").forEach(function (f) {
+        f.addEventListener("click", function () { ampliar(item, f.classList.contains("muestra-mini") ? "punto" : "foto"); });
+      });
+    }
     var imp = vista.querySelector("#imprimir");
     if (imp) imp.addEventListener("click", function () { window.print(); });
   }
