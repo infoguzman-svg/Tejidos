@@ -43,6 +43,7 @@ window.TEJIDOS["crochet"] = {
   patrones: [
     {
       id: "posavasos",
+      foto: "img/patrones/posavasos.jpg",
       titulo: "Posavasos de Algodón",
       nivel: "Principiante",
       precio: 0,
@@ -72,6 +73,7 @@ window.TEJIDOS["crochet"] = {
     },
     {
       id: "bufanda-crochet",
+      foto: "img/patrones/bufanda-crochet.jpg",
       titulo: "Bufanda Fácil en Punto Alto",
       nivel: "Principiante",
       precio: 0,
@@ -102,6 +104,7 @@ window.TEJIDOS["crochet"] = {
     },
     {
       id: "cuadrado-abuela",
+      foto: "img/patrones/cuadrado-abuela.jpg",
       titulo: "Cuadrado de la Abuela",
       nivel: "Básico",
       precio: 0,
@@ -131,6 +134,7 @@ window.TEJIDOS["crochet"] = {
     },
     {
       id: "gorro-crochet",
+      foto: "img/patrones/gorro-crochet.jpg",
       titulo: "Gorro en Medio Punto Alto",
       nivel: "Básico",
       precio: 0,
@@ -166,6 +170,7 @@ window.TEJIDOS["crochet"] = {
     },
     {
       id: "manta-abuela",
+      foto: "img/patrones/manta-abuela.jpg",
       titulo: "Manta de Cuadrados de la Abuela",
       nivel: "Intermedio",
       precio: 0,
@@ -200,6 +205,7 @@ window.TEJIDOS["crochet"] = {
     },
     {
       id: "chal-abanicos",
+      foto: "img/patrones/chal-abanicos.jpg",
       titulo: "Estola de Abanicos",
       nivel: "Intermedio",
       precio: 0,
@@ -231,6 +237,7 @@ window.TEJIDOS["crochet"] = {
     },
     {
       id: "pollito",
+      foto: "img/patrones/pollito.jpg",
       titulo: "Pollito Amigurumi",
       nivel: "Avanzado",
       precio: 0,
@@ -273,6 +280,7 @@ window.TEJIDOS["crochet"] = {
     },
     {
       id: "carpeta",
+      foto: "img/patrones/carpeta.jpg",
       titulo: "Carpeta Redonda de Pétalos",
       nivel: "Avanzado",
       precio: 0,

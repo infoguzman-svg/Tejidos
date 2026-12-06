@@ -209,6 +209,7 @@ window.TEJIDOS["palillos"] = {
   patrones: [
     {
       id: "bufanda",
+      foto: "img/patrones/bufanda.jpg",
       titulo: "Bufanda Primavera",
       nivel: "Principiante",
       precio: 0,
@@ -237,6 +238,7 @@ window.TEJIDOS["palillos"] = {
     },
     {
       id: "pano",
+      foto: "img/patrones/pano.jpg",
       titulo: "Paño de Cocina Arroz",
       nivel: "Principiante",
       precio: 0,
@@ -262,6 +264,7 @@ window.TEJIDOS["palillos"] = {
     },
     {
       id: "cuello",
+      foto: "img/patrones/cuello.jpg",
       titulo: "Cuello Abrigado",
       nivel: "Básico",
       precio: 0,
@@ -288,6 +291,7 @@ window.TEJIDOS["palillos"] = {
     },
     {
       id: "gorro",
+      foto: "img/patrones/gorro.jpg",
       titulo: "Gorro Invierno",
       nivel: "Básico",
       precio: 0,
@@ -315,6 +319,7 @@ window.TEJIDOS["palillos"] = {
     },
     {
       id: "mantita",
+      foto: "img/patrones/mantita.jpg",
       titulo: "Mantita Nube",
       nivel: "Básico",
       precio: 0,
@@ -340,6 +345,7 @@ window.TEJIDOS["palillos"] = {
     },
     {
       id: "cojin",
+      foto: "img/patrones/cojin.jpg",
       titulo: "Funda de Cojín Sencilla",
       nivel: "Principiante",
       precio: 0,
@@ -370,6 +376,7 @@ window.TEJIDOS["palillos"] = {
     },
     {
       id: "mitones",
+      foto: "img/patrones/mitones.jpg",
       titulo: "Mitones Calentitos",
       nivel: "Básico",
       precio: 0,
@@ -401,6 +408,7 @@ window.TEJIDOS["palillos"] = {
     },
     {
       id: "bufanda-red",
+      foto: "img/patrones/bufanda-red.jpg",
       titulo: "Bufanda Liviana Calada",
       nivel: "Intermedio",
       precio: 0,
@@ -430,6 +438,7 @@ window.TEJIDOS["palillos"] = {
     },
     {
       id: "gorro-trenzas",
+      foto: "img/patrones/gorro-trenzas.jpg",
       titulo: "Gorro con Trenzas",
       nivel: "Intermedio",
       precio: 0,
@@ -470,6 +479,7 @@ window.TEJIDOS["palillos"] = {
     },
     {
       id: "chal-triangular",
+      foto: "img/patrones/chal-triangular.jpg",
       titulo: "Chal Triangular con Calados",
       nivel: "Avanzado",
       precio: 0,
@@ -516,6 +526,7 @@ window.TEJIDOS["palillos"] = {
     },
     {
       id: "chaleco-v",
+      foto: "img/patrones/chaleco-v.jpg",
       titulo: "Chaleco Escote en V",
       nivel: "Avanzado",
       precio: 0,

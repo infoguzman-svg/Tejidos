@@ -277,8 +277,13 @@
       "</div></div>";
   }
 
+  // Foto ilustrativa del patrón (si existe). Si no carga, se muestra el dibujo del punto.
+  function foto(p, clase) {
+    return '<figure class="' + clase + '"><img src="' + esc(p.foto) + '" alt="' + esc(p.titulo) + ', imagen referencial" loading="lazy" ' +
+      'onerror="this.parentNode.classList.add(\'sin-foto\')"><figcaption>Imagen referencial</figcaption></figure>';
+  }
   function tarjeta(p, sinTecnica) {
-    return '<a class="tarjeta" href="#patron/' + p.id + '">' + textura(tipoDe(p), 20, 10) +
+    return '<a class="tarjeta" href="#patron/' + p.id + '">' + (p.foto ? foto(p, "foto foto--tarjeta") : "") + textura(tipoDe(p), 20, 10) +
       '<div><div class="etiquetas"><span class="etiqueta">' + esc(p.nivel) + "</span>" +
       (sinTecnica ? "" : '<span class="etiqueta etiqueta--tec">' + esc(TECNICAS[p.tecnica].nombre) + "</span>") +
       '<span class="etiqueta etiqueta--precio">' + (p.precio ? pesos(p.precio) : "Gratis") + "</span></div>" +
@@ -335,7 +340,7 @@
       '<div class="ficha-cabeza"><div><div class="etiquetas"><span class="etiqueta">' + esc(p.nivel) + '</span> <span class="etiqueta etiqueta--tec">' + esc(TECNICAS[p.tecnica].nombre) + '</span> <span class="etiqueta etiqueta--precio">' +
       (p.precio ? pesos(p.precio) : "Gratis") + "</span></div><h1>" + esc(p.titulo) + '</h1><p class="suave">' + esc(p.descripcion) + "</p>" +
       '<div class="botones"><button class="boton boton--escuchar" type="button" id="escuchar-todo" aria-pressed="false">' + ICONO_PLAY + " Escuchar el patrón</button>" +
-      '<button class="boton" type="button" id="imprimir">Imprimir</button></div></div>' + textura(tipoDe(p), 18, 12) + "</div>" +
+      '<button class="boton" type="button" id="imprimir">Imprimir o guardar en PDF</button></div></div>' + (p.foto ? foto(p, "foto foto--ficha") : "") + textura(tipoDe(p), 18, 12) + "</div>" +
       '<div class="ficha"><section><h3>Materiales</h3>' + lista(p.materiales) + "</section>" +
       "<section><h3>Tamaño</h3><p>" + esc(p.tamano) + "</p></section>" +
       "<section><h3>Muestra</h3><p>" + esc(p.muestra) + "</p></section></div>" +
