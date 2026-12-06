@@ -19,6 +19,12 @@
     if (!T[t]) return;
     T[t].patrones.forEach(function (p) { p.tecnica = t; TODOS.push(p); });
   });
+  // Modo de prueba de la tienda: algunos patrones aparecen con precio para probar.
+  var CFG = window.TIENDA_CONFIG || {};
+  var C = window.CUENTA;
+  if (C && C.modo === "prueba" && CFG.preciosDePrueba) {
+    TODOS.forEach(function (p) { if (CFG.preciosDePrueba[p.id]) p.precio = CFG.preciosDePrueba[p.id]; });
+  }
   function deTecnica(t) { return TODOS.filter(function (p) { return p.tecnica === t; }); }
   var vista = document.getElementById("vista");
   var CLAVE = "tejidos:aprendidas";
@@ -329,12 +335,17 @@
     return '<figure class="muestra-mini" data-ampliar="punto">' + textura(tipoDe(p), 9, 9) +
       "<figcaption><small>Punto principal</small>" + esc(pt ? pt.nombre : "") + "</figcaption>" + BOTON_AMPLIAR + "</figure>";
   }
+  function etiquetaPrecio(p) {
+    if (p.precio && C.tiene(p.id)) return '<span class="etiqueta etiqueta--comprado">✓ Comprado</span>';
+    return '<span class="etiqueta etiqueta--precio">' + (p.precio ? pesos(p.precio) : "Gratis") + "</span>";
+  }
+  function bloqueado(p) { return p.precio > 0 && !C.tiene(p.id); }
   function tarjeta(p, sinTecnica) {
     return '<a class="tarjeta" href="#patron/' + p.id + '">' + (p.foto ? foto(p, "foto foto--tarjeta") : "") + textura(tipoDe(p), 20, 10) +
       '<div><div class="etiquetas"><span class="etiqueta">' + esc(p.nivel) + "</span>" +
       (sinTecnica ? "" : '<span class="etiqueta etiqueta--tec">' + esc(TECNICAS[p.tecnica].nombre) + "</span>") +
-      '<span class="etiqueta etiqueta--precio">' + (p.precio ? pesos(p.precio) : "Gratis") + "</span></div>" +
-      "<h3>" + esc(p.titulo) + "</h3><p>" + esc(p.descripcion) + "</p><i>Ver patrón →</i></div></a>";
+      etiquetaPrecio(p) + "</div>" +
+      "<h3>" + esc(p.titulo) + "</h3><p>" + esc(p.descripcion) + "</p><i>" + (p.precio && !C.tiene(p.id) ? "Ver detalles y comprar →" : "Ver patrón →") + "</i></div></a>";
   }
 
   // Paso 1: elegir con qué se quiere tejer
@@ -382,16 +393,36 @@
     if (!p) return null;
     var fuente = T[p.tecnica];
     var n = 0;
-    var lista = function (xs) { return "<ul>" + xs.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"; };
-    return '<div class="marco vista"><a class="volver" href="#patrones/' + p.tecnica + '">← Volver a los patrones de ' + esc(TECNICAS[p.tecnica].nombre.toLowerCase()) + "</a>" +
-      '<div class="ficha-cabeza"><div><div class="etiquetas"><span class="etiqueta">' + esc(p.nivel) + '</span> <span class="etiqueta etiqueta--tec">' + esc(TECNICAS[p.tecnica].nombre) + '</span> <span class="etiqueta etiqueta--precio">' +
-      (p.precio ? pesos(p.precio) : "Gratis") + "</span></div><h1>" + esc(p.titulo) + '</h1><p class="suave">' + esc(p.descripcion) + "</p>" +
-      '<div class="acciones"><div class="botones"><button class="boton boton--escuchar" type="button" id="escuchar-todo" aria-pressed="false">' + ICONO_PLAY + " Escuchar el patrón</button>" +
-      '<button class="boton" type="button" id="imprimir">Imprimir o guardar en PDF</button></div>' + (p.foto ? muestraMini(p) : "") + "</div></div>" +
+    var lista = function (xs) { return "<ul>" + (xs || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"; };
+    var cerrado = bloqueado(p), comprado = p.precio > 0 && !cerrado;
+    var desde = sessionStorage.getItem("tejidos:desde");
+    var volver = desde === "tienda" ? '<a class="volver" href="#tienda">← Volver a la tienda</a>'
+      : desde === "mis-patrones" ? '<a class="volver" href="#mis-patrones">← Volver a Mis patrones</a>' : null;
+    var acciones = cerrado
+      ? '<a class="boton boton--lleno boton--grande" href="#comprar/' + p.id + '">Comprar este patrón · ' + pesos(p.precio) + "</a>"
+      : '<button class="boton boton--escuchar" type="button" id="escuchar-todo" aria-pressed="false">' + ICONO_PLAY + " Escuchar el patrón</button>" +
+        '<button class="boton" type="button" id="imprimir">Imprimir o guardar en PDF</button>';
+    var cabeza = '<div class="marco vista">' + (volver || '<a class="volver" href="#patrones/' + p.tecnica + '">← Volver a los patrones de ' + esc(TECNICAS[p.tecnica].nombre.toLowerCase()) + "</a>") +
+      '<div class="ficha-cabeza"><div><div class="etiquetas"><span class="etiqueta">' + esc(p.nivel) + '</span> <span class="etiqueta etiqueta--tec">' + esc(TECNICAS[p.tecnica].nombre) + "</span> " +
+      etiquetaPrecio(p) + "</div><h1>" + esc(p.titulo) + '</h1><p class="suave">' + esc(p.descripcion) + "</p>" +
+      '<div class="acciones"><div class="botones">' + acciones + "</div>" + (p.foto ? muestraMini(p) : "") + "</div></div>" +
       (p.foto ? foto(p, "foto foto--ficha") : "") + textura(tipoDe(p), 18, 12) + "</div>" +
       '<div class="ficha"><section><h3>Materiales</h3>' + lista(p.materiales) + "</section>" +
       "<section><h3>Tamaño</h3><p>" + esc(p.tamano) + "</p></section>" +
-      "<section><h3>Muestra</h3><p>" + esc(p.muestra) + "</p></section></div>" +
+      "<section><h3>Muestra</h3><p>" + esc(p.muestra) + "</p></section></div>";
+    if (cerrado) {
+      return cabeza + '<div class="compra">' + '<div><h2>Este es un diseño exclusivo de Chile Tejidos</h2>' +
+        "<p>Al comprarlo recibe el patrón completo: " + ((p.partes && p.partes.length) || "todas sus") + " partes, " +
+        (p.partes ? p.partes.reduce(function (a, x) { return a + x.pasos.length; }, 0) + " pasos explicados, " : "") +
+        "medidas finales, botón para escucharlo y opción de imprimirlo.</p>" +
+        "<p>Queda guardado para siempre en <b>Mis patrones</b>.</p></div>" +
+        '<div class="compra__precio"><span>Precio</span><b>' + pesos(p.precio) + '</b><a class="boton boton--lleno boton--grande" href="#comprar/' + p.id + '">Comprar este patrón</a></div></div>' +
+        '<p class="derechos">Diseño y patrón de Chile Tejidos.</p></div>';
+    }
+    if (!p.partes) {
+      return cabeza + '<div class="vacio" id="cargando-patron"><h2>Abriendo su patrón…</h2><p>Un momento, por favor.</p></div></div>';
+    }
+    return cabeza + (comprado ? '<div class="consejo consejo--ok"><b>✓ Este patrón es suyo.</b> También lo encuentra siempre en <a href="#mis-patrones">Mis patrones</a>.</div>' : "") +
       '<div class="dos"><section class="bloque"><h3>Abreviaturas</h3>' + lista(p.abreviaturas) + "</section>" +
       '<section class="bloque"><h3>Puntos empleados</h3>' + lista(p.puntosEmpleados) + "</section></div>" +
       '<section class="bloque"><h3>Cómo se teje</h3><p>' + esc(p.realizacion) + "</p></section>" +
@@ -416,16 +447,219 @@
       '<p class="derechos">Diseño y patrón de Chile Tejidos. Para uso personal. Puede vender las prendas que teja con este patrón mencionando a Chile Tejidos.</p></div>';
   }
 
+  // ---------------------------------------------------------- tienda y cuentas
+  var AVISO_PRUEBA = C.modo === "prueba"
+    ? '<div class="aviso-prueba" role="note"><b>Tienda en modo de prueba.</b> No se cobra dinero: el pago es simulado.</div>' : "";
+
   function tienda() {
     var venta = TODOS.filter(function (p) { return p.precio > 0; });
-    var html = '<div class="marco vista"><h1>Tienda</h1><p class="suave">Diseños propios de Chile Tejidos, con instrucciones completas para imprimir y escuchar.</p>';
-    if (venta.length) html += '<div class="tarjetas">' + venta.map(tarjeta).join("") + "</div>";
+    var u = C.usuario();
+    var html = '<div class="marco vista">' + AVISO_PRUEBA + '<h1>Tienda</h1><p class="suave">Diseños propios de Chile Tejidos, con instrucciones completas para imprimir y escuchar.</p>' +
+      (u ? '<p class="saludo">Hola, ' + esc(u.nombre) + '. Sus compras están en <a href="#mis-patrones">Mis patrones</a>.</p>'
+         : '<p class="saludo">¿Ya compró antes? <a href="#entrar">Entre a su cuenta</a> para ver sus patrones.</p>');
+    if (venta.length) html += '<div class="tarjetas">' + venta.map(function (p) { return tarjeta(p); }).join("") + "</div>";
     else html += '<div class="vacio"><h2>Muy pronto, nuevos diseños</h2><p>Estamos preparando los primeros diseños exclusivos. Mientras tanto, puede tejer gratis los patrones de práctica.</p>' +
       '<a class="boton boton--lleno" href="#patrones">Ver patrones gratis</a></div>';
-    html += '<div class="pasos-tienda"><div><b>1. Elija</b>Cada diseño muestra materiales, talla y nivel.</div>' +
-      "<div><b>2. Compre</b>Recibe el patrón completo con todas sus partes.</div>" +
-      "<div><b>3. Teja y escuche</b>Cada paso trae su grabación de voz.</div></div></div>";
+    html += '<h2 class="titulo-pasos">Cómo comprar</h2><div class="pasos-tienda"><div><b>1. Elija</b>Cada diseño muestra materiales, talla y nivel antes de comprar.</div>' +
+      "<div><b>2. Cree su cuenta</b>Solo su nombre, su correo y una contraseña.</div>" +
+      "<div><b>3. Pague con Webpay</b>Con tarjeta de débito o crédito.</div>" +
+      "<div><b>4. Teja y escuche</b>El patrón queda guardado en Mis patrones.</div></div></div>";
     return html;
+  }
+
+  // Formularios de cuenta. `motivo` es un texto opcional arriba del formulario.
+  function campo(id, etiqueta, tipo, auto, ayuda) {
+    return '<div class="campo"><label for="' + id + '">' + etiqueta + "</label>" +
+      (ayuda ? '<span class="campo__ayuda" id="' + id + '-ayuda">' + ayuda + "</span>" : "") +
+      '<div class="campo__fila"><input id="' + id + '" name="' + id + '" type="' + tipo + '" autocomplete="' + auto + '"' +
+      (tipo === "email" ? ' inputmode="email" autocapitalize="none" spellcheck="false"' : "") +
+      (ayuda ? ' aria-describedby="' + id + '-ayuda"' : "") + " required>" +
+      (tipo === "password" ? '<button type="button" class="ver-clave" aria-label="Mostrar la contraseña" aria-pressed="false">Mostrar</button>' : "") +
+      "</div></div>";
+  }
+  function formEntrar(motivo) {
+    return '<div class="marco vista vista--angosta">' + AVISO_PRUEBA + "<h1>Entrar a mi cuenta</h1>" +
+      (motivo ? '<p class="motivo">' + motivo + "</p>" : "") +
+      '<form class="formulario" id="form-entrar" novalidate>' +
+      campo("correo", "Su correo", "email", "email") +
+      campo("clave", "Su contraseña", "password", "current-password") +
+      '<div class="error" role="alert" hidden></div>' +
+      '<button class="boton boton--lleno boton--grande" type="submit">Entrar</button>' +
+      '<button class="enlace" type="button" id="olvide">Olvidé mi contraseña</button>' +
+      "</form>" +
+      '<div class="otra-opcion"><p><b>¿Es primera vez?</b></p><a class="boton boton--grande" href="#registro">Crear una cuenta nueva</a></div></div>';
+  }
+  function formRegistro(motivo) {
+    return '<div class="marco vista vista--angosta">' + AVISO_PRUEBA + "<h1>Crear mi cuenta</h1>" +
+      (motivo ? '<p class="motivo">' + motivo + "</p>" : '<p class="suave">Con su cuenta guarda los patrones que compre y los abre desde cualquier equipo.</p>') +
+      '<form class="formulario" id="form-registro" novalidate>' +
+      campo("nombre", "Su nombre", "text", "given-name") +
+      campo("correo", "Su correo", "email", "email", "Ahí le enviaremos el comprobante de compra.") +
+      campo("clave", "Invente una contraseña", "password", "new-password", "Al menos 6 letras o números. Anótela en un lugar seguro.") +
+      '<div class="error" role="alert" hidden></div>' +
+      '<button class="boton boton--lleno boton--grande" type="submit">Crear mi cuenta</button>' +
+      "</form>" +
+      '<div class="otra-opcion"><p><b>¿Ya tiene cuenta?</b></p><a class="boton boton--grande" href="#entrar">Entrar a mi cuenta</a></div></div>';
+  }
+  function formClaveNueva() {
+    return '<div class="marco vista vista--angosta"><h1>Nueva contraseña</h1><p class="suave">Escriba la contraseña nueva que quiere usar.</p>' +
+      '<form class="formulario" id="form-clave" novalidate>' + campo("clave", "Contraseña nueva", "password", "new-password", "Al menos 6 letras o números.") +
+      '<div class="error" role="alert" hidden></div><button class="boton boton--lleno boton--grande" type="submit">Guardar contraseña</button></form></div>';
+  }
+
+  function misPatrones() {
+    var u = C.usuario();
+    if (!u) return formEntrar("Para ver sus patrones, entre a su cuenta.");
+    var mios = C.compras().map(function (c) { return porId(TODOS, c.patron); }).filter(Boolean);
+    var html = '<div class="marco vista">' + AVISO_PRUEBA + "<h1>Mis patrones</h1>" +
+      '<p class="saludo">Hola, ' + esc(u.nombre) + ". Aquí están los patrones que ha comprado. Puede abrirlos, escucharlos e imprimirlos cuando quiera.</p>";
+    if (mios.length) html += '<div class="tarjetas">' + mios.map(function (p) { return tarjeta(p); }).join("") + "</div>";
+    else html += '<div class="vacio"><h2>Todavía no tiene patrones comprados</h2><p>Cuando compre un diseño, aparecerá aquí.</p><a class="boton boton--lleno" href="#tienda">Ir a la tienda</a></div>';
+    html += '<div class="cuenta-pie"><p>Cuenta: ' + esc(u.correo) + '</p><button class="boton" type="button" id="salir">Cerrar sesión</button></div></div>';
+    return html;
+  }
+
+  function comprar(id) {
+    var p = porId(TODOS, id);
+    if (!p || !p.precio) return null;
+    if (!C.usuario()) {
+      sessionStorage.setItem("tejidos:despues", "#comprar/" + id);
+      return formRegistro("Para comprar <b>" + esc(p.titulo) + "</b>, primero cree su cuenta. Así el patrón queda guardado a su nombre.");
+    }
+    if (C.tiene(id)) return '<div class="marco vista vista--angosta"><h1>Este patrón ya es suyo</h1><p>Ya compró <b>' + esc(p.titulo) + "</b>. No necesita pagarlo otra vez.</p>" +
+      '<a class="boton boton--lleno boton--grande" href="#patron/' + id + '">Abrir mi patrón</a></div>';
+    var prueba = C.modo === "prueba";
+    return '<div class="marco vista vista--angosta">' + AVISO_PRUEBA + '<a class="volver" href="#patron/' + id + '">← Volver al patrón</a><h1>Confirmar compra</h1>' +
+      '<div class="resumen">' + (p.foto ? '<img src="' + esc(p.foto) + '" alt="">' : "") +
+      "<div><b>" + esc(p.titulo) + "</b><span>" + esc(p.nivel) + " · " + esc(TECNICAS[p.tecnica].nombre) + "</span><span>Patrón digital: se abre en esta página.</span></div></div>" +
+      '<table class="total"><tbody><tr><td>Total a pagar</td><td>' + pesos(p.precio) + "</td></tr></tbody></table>" +
+      (prueba
+        ? '<div class="consejo"><b>Modo de prueba:</b> no se cobrará dinero. Al tocar el botón, el pago se simula y el patrón queda en Mis patrones.</div>'
+        : '<p class="suave">Al tocar el botón irá a la página segura de pago, donde puede pagar con Webpay (tarjeta de débito o crédito). Luego volverá aquí.</p>') +
+      '<div class="error" role="alert" hidden></div>' +
+      '<button class="boton boton--lleno boton--grande boton--ancho" type="button" id="pagar">' + (prueba ? "Simular pago de " : "Pagar ") + pesos(p.precio) + "</button>" +
+      '<p class="suave pequeno">Compra para ' + esc(C.usuario().correo) + ". Al comprar acepta los términos de la tienda.</p></div>";
+  }
+
+  function pago(estado, id) {
+    var p = id && porId(TODOS, id);
+    if (estado === "ok") {
+      if (p && !C.tiene(id)) {
+        return '<div class="marco vista vista--angosta" id="esperando-pago"><h1>Estamos confirmando su pago…</h1><p>Esto toma unos segundos. No cierre esta página.</p></div>';
+      }
+      return '<div class="marco vista vista--angosta"><div class="exito"><span aria-hidden="true">✓</span><h1>¡Gracias por su compra!</h1>' +
+        "<p>" + (p ? "El patrón <b>" + esc(p.titulo) + "</b> ya es suyo." : "Su patrón ya es suyo.") + " Queda guardado para siempre en Mis patrones.</p>" +
+        '<div class="botones">' + (p ? '<a class="boton boton--lleno boton--grande" href="#patron/' + p.id + '">Abrir mi patrón</a>' : "") +
+        '<a class="boton boton--grande" href="#mis-patrones">Ver Mis patrones</a></div></div></div>';
+    }
+    return '<div class="marco vista vista--angosta"><h1>El pago no se completó</h1><p>No se le cobró nada. Puede intentarlo otra vez cuando quiera.</p>' +
+      '<div class="botones">' + (p ? '<a class="boton boton--lleno boton--grande" href="#comprar/' + p.id + '">Intentar otra vez</a>' : "") +
+      '<a class="boton boton--grande" href="#tienda">Volver a la tienda</a></div></div>';
+  }
+
+  // ---------------------------------------------------------- formularios: comportamiento
+  function mostrarError(form, e) {
+    var caja = form.querySelector(".error") || vista.querySelector(".error");
+    caja.textContent = (e && e.paraMostrar) ? e.message : "Algo no funcionó. Intente otra vez en un momento.";
+    caja.hidden = false;
+    caja.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (!(e && e.paraMostrar)) console.error(e);
+  }
+  function ocupado(boton, si, texto) {
+    if (si) { boton.dataset.texto = boton.textContent; boton.textContent = texto || "Un momento…"; boton.disabled = true; }
+    else { boton.textContent = boton.dataset.texto || boton.textContent; boton.disabled = false; }
+  }
+  function irDespues(porDefecto) {
+    var d = sessionStorage.getItem("tejidos:despues");
+    sessionStorage.removeItem("tejidos:despues");
+    var destino = d || porDefecto;
+    if (location.hash === destino) mostrar(); else location.hash = destino;
+  }
+  function conectarCuenta() {
+    vista.querySelectorAll(".ver-clave").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var inp = b.previousElementSibling, ver = inp.type === "password";
+        inp.type = ver ? "text" : "password";
+        b.textContent = ver ? "Ocultar" : "Mostrar";
+        b.setAttribute("aria-pressed", String(ver));
+        b.setAttribute("aria-label", ver ? "Ocultar la contraseña" : "Mostrar la contraseña");
+      });
+    });
+    var fe = vista.querySelector("#form-entrar");
+    if (fe) {
+      fe.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var b = fe.querySelector("[type=submit]");
+        ocupado(b, true, "Entrando…");
+        C.entrar(fe.correo.value, fe.clave.value).then(function () { irDespues("#mis-patrones"); })
+          .catch(function (e) { ocupado(b, false); mostrarError(fe, e); });
+      });
+      fe.querySelector("#olvide").addEventListener("click", function () {
+        C.olvide(fe.correo.value).then(function () {
+          var caja = fe.querySelector(".error");
+          caja.hidden = false; caja.classList.add("error--ok");
+          caja.textContent = "Listo. Le enviamos un correo a " + fe.correo.value.trim() + " con un enlace para crear una contraseña nueva. Si no lo ve, revise la carpeta de correo no deseado.";
+        }).catch(function (e) { fe.querySelector(".error").classList.remove("error--ok"); mostrarError(fe, e); });
+      });
+    }
+    var fr = vista.querySelector("#form-registro");
+    if (fr) fr.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var b = fr.querySelector("[type=submit]");
+      ocupado(b, true, "Creando su cuenta…");
+      C.registrar(fr.nombre.value, fr.correo.value, fr.clave.value).then(function (r) {
+        if (r && r.listo === false) {
+          vista.innerHTML = '<div class="marco vista vista--angosta"><h1>Revise su correo</h1><p>Le enviamos un mensaje a <b>' + esc(fr.correo.value.trim()) +
+            "</b>. Ábralo y toque el enlace para confirmar su cuenta. Después vuelva aquí y toque «Entrar».</p>" +
+            '<a class="boton boton--lleno boton--grande" href="#entrar">Entrar a mi cuenta</a></div>';
+          return;
+        }
+        irDespues("#mis-patrones");
+      }).catch(function (e) { ocupado(b, false); mostrarError(fr, e); });
+    });
+    var fc = vista.querySelector("#form-clave");
+    if (fc) fc.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var b = fc.querySelector("[type=submit]");
+      ocupado(b, true);
+      C.claveNueva(fc.clave.value).then(function () { location.hash = "#mis-patrones"; })
+        .catch(function (e) { ocupado(b, false); mostrarError(fc, e); });
+    });
+    var pg = vista.querySelector("#pagar");
+    if (pg) pg.addEventListener("click", function () {
+      var id = location.hash.split("/")[1], p = porId(TODOS, id);
+      ocupado(pg, true, C.modo === "prueba" ? "Simulando el pago…" : "Abriendo la página de pago…");
+      var hecho = C.modo === "prueba"
+        ? new Promise(function (ok) { setTimeout(ok, 900); }).then(function () { return C.comprarPrueba(id, p.precio); })
+            .then(function () { location.hash = "#pago/ok/" + id; })
+        : C.pagar(id);
+      hecho.catch(function (e) { ocupado(pg, false); mostrarError(vista, e); });
+    });
+    var sal = vista.querySelector("#salir");
+    if (sal) sal.addEventListener("click", function () { C.salir().then(function () { location.hash = "#tienda"; }); });
+    // Al volver de Flow o Mercado Pago el aviso de pago puede tardar unos segundos.
+    if (vista.querySelector("#esperando-pago")) {
+      var intentos = 0, h = location.hash;
+      (function revisar() {
+        if (location.hash !== h) return;
+        C.recargarCompras().then(function () {
+          if (location.hash !== h) return;
+          if (C.tiene(h.split("/")[2])) mostrar();
+          else if (++intentos < 10) setTimeout(revisar, 3000);
+          else vista.innerHTML = '<div class="marco vista vista--angosta"><h1>Su pago está en revisión</h1><p>A veces la confirmación tarda unos minutos. Cuando llegue, el patrón aparecerá en Mis patrones. Si pasa más de una hora, escríbanos.</p>' +
+            '<a class="boton boton--lleno boton--grande" href="#mis-patrones">Ir a Mis patrones</a></div>';
+        });
+      })();
+    }
+    // Patrón comprado cuyas instrucciones están guardadas en Supabase
+    if (vista.querySelector("#cargando-patron")) {
+      var pid = location.hash.split("/")[1];
+      C.contenido(pid).then(function (partes) {
+        if (!partes) { vista.querySelector("#cargando-patron").innerHTML = "<h2>No pudimos abrir el patrón</h2><p>Revise su conexión e intente otra vez. Si sigue sin abrir, escríbanos.</p>"; return; }
+        porId(TODOS, pid).partes = partes;
+        mostrar();
+      });
+    }
   }
 
   // ---------------------------------------------------------- conectar botones de cada vista
@@ -453,14 +687,28 @@
     else if (h[0] === "aprender") html = aprender();
     else if (h[0] === "patrones") html = h[1] ? patronesDe(h[1]) : patrones();
     else if (h[0] === "tienda") html = tienda();
+    else if (h[0] === "mis-patrones") { html = misPatrones(); menu = "cuenta"; }
+    else if (h[0] === "entrar" || h[0] === "registro") {
+      if (C.usuario()) { location.replace("#mis-patrones"); return; }
+      html = h[0] === "entrar" ? formEntrar() : formRegistro(); menu = "cuenta";
+    }
+    else if (h[0] === "clave-nueva") { html = C.usuario() ? formClaveNueva() : formEntrar(); menu = "cuenta"; }
+    else if (h[0] === "comprar") { html = comprar(h[1]); menu = "tienda"; }
+    else if (h[0] === "pago") { html = pago(h[1], h[2]); menu = "tienda"; }
     else if (h[0] === "leccion") { html = leccion(h[1]); menu = "aprender"; item = porId(D.lecciones, h[1]); }
-    else if (h[0] === "patron") { html = patron(h[1]); menu = "patrones"; item = porId(TODOS, h[1]); }
+    else if (h[0] === "patron") {
+      html = patron(h[1]); item = porId(TODOS, h[1]);
+      var de = sessionStorage.getItem("tejidos:desde");
+      menu = de === "tienda" ? "tienda" : de === "mis-patrones" ? "cuenta" : "patrones";
+    }
     if (!html) { html = inicio(); menu = "inicio"; }
+    if (["inicio", "aprender", "patrones", "tienda", "mis-patrones"].indexOf(h[0]) >= 0) sessionStorage.setItem("tejidos:desde", h[0]);
     vista.innerHTML = html;
     document.querySelectorAll("[data-menu]").forEach(function (a) {
       if (a.dataset.menu === menu) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
-    document.title = (item ? (item.titulo + " · ") : (menu === "patrones" && TECNICAS[h[1]] ? "Patrones de " + TECNICAS[h[1]].nombre.toLowerCase() + " · " : "")) + "Chile Tejidos";
+    var TITULOS = { tienda: "Tienda", "mis-patrones": "Mis patrones", entrar: "Entrar", registro: "Crear cuenta", comprar: "Comprar", pago: "Pago" };
+    document.title = (item ? (item.titulo + " · ") : TITULOS[h[0]] ? TITULOS[h[0]] + " · " : (menu === "patrones" && TECNICAS[h[1]] ? "Patrones de " + TECNICAS[h[1]].nombre.toLowerCase() + " · " : "")) + "Chile Tejidos";
     var destino = h[2] && document.getElementById(h[2]);
     if (destino) destino.scrollIntoView(); else window.scrollTo(0, 0);
     vista.focus({ preventScroll: true });
@@ -478,10 +726,14 @@
         f.addEventListener("click", function () { ampliar(item, f.classList.contains("muestra-mini") ? "punto" : "foto"); });
       });
     }
+    conectarCuenta();
     var imp = vista.querySelector("#imprimir");
     if (imp) imp.addEventListener("click", function () { window.print(); });
   }
   window.addEventListener("hashchange", mostrar);
+  // Cuando la clienta entra o sale de su cuenta, se actualiza la vista
+  // (salvo que esté enviando un formulario: ahí el formulario decide adónde ir).
+  C.alCambiar(function () { if (!vista.querySelector("button[disabled]")) mostrar(); });
   mostrar();
 
   document.getElementById("fuentes").innerHTML = "Referencias: " +

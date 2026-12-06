@@ -227,6 +227,53 @@ svg.textura path { stroke: var(--hilo); stroke-width: 2.4; fill: none; stroke-li
 .pasos-tienda div { background: var(--salvia-claro); border-radius: 16px; padding: 20px; }
 .pasos-tienda b { display: block; font-family: Lora, serif; font-size: 1.25rem; margin-bottom: 4px; }
 
+/* Tienda: cuentas, compra y Mis patrones */
+.aviso-prueba { background: #fff4cc; color: #4a3b00; border: 2px solid #e0c35c; border-radius: 14px; padding: 12px 18px; margin-bottom: 22px; font-size: 1.1rem; }
+.etiqueta--comprado { background: var(--salvia); color: var(--papel); }
+.saludo { font-size: 1.2rem; margin: 0 0 22px; }
+.titulo-pasos { margin-top: 40px; }
+.vista .pasos-tienda { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.vista--angosta { max-width: 680px; }
+.motivo { font-size: 1.25rem; background: var(--salvia-claro); border-radius: 14px; padding: 16px 20px; }
+.formulario { display: grid; gap: 22px; background: var(--papel); border: 2px solid var(--linea); border-radius: 20px; padding: 28px; margin-top: 18px; }
+.campo { display: grid; gap: 6px; }
+.campo label { font-weight: 700; font-size: 1.25rem; }
+.campo__ayuda { color: var(--suave); font-size: 1.05rem; }
+.campo__fila { display: flex; gap: 8px; }
+.campo input { flex: 1; min-width: 0; font: inherit; font-size: 1.3rem; min-height: 62px; padding: 10px 16px; border: 2px solid var(--suave); border-radius: 12px; background: var(--bg); color: var(--tinta); }
+.campo input:focus { border-color: var(--burdeo); outline: 3px solid var(--burdeo-claro); outline-offset: 0; }
+.ver-clave { font: inherit; font-weight: 700; font-size: 1.05rem; min-width: 104px; min-height: 62px; border-radius: 12px; border: 2px solid var(--linea); background: var(--papel); color: var(--burdeo); cursor: pointer; }
+.boton--grande { min-height: 66px; font-size: 1.25rem; }
+.boton--ancho { width: 100%; }
+.formulario .boton { width: 100%; }
+.enlace { font: inherit; font-size: 1.15rem; font-weight: 700; color: var(--burdeo); background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 10px; min-height: 48px; justify-self: center; }
+.error { background: #fbe3e3; color: #7a1f1f; border: 2px solid #d68a8a; border-radius: 12px; padding: 14px 18px; font-size: 1.15rem; font-weight: 700; }
+.error--ok { background: var(--salvia-claro); color: var(--tinta); border-color: var(--salvia); font-weight: 400; }
+.otra-opcion { margin-top: 28px; padding-top: 22px; border-top: 2px solid var(--linea); }
+.otra-opcion p { margin: 0 0 10px; font-size: 1.2rem; }
+.otra-opcion .boton { width: 100%; }
+.compra { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 24px; align-items: center; background: var(--burdeo-claro); border: 2px solid var(--burdeo); border-radius: 20px; padding: 28px; margin-top: 8px; }
+.compra h2 { margin-top: 0; }
+.compra p { font-size: 1.2rem; }
+.compra__precio { background: var(--papel); border-radius: 16px; padding: 20px; display: grid; gap: 6px; text-align: center; }
+.compra__precio span { color: var(--suave); }
+.compra__precio b { font-family: Lora, serif; font-size: 2.4rem; color: var(--burdeo); }
+.resumen { display: flex; gap: 18px; align-items: center; background: var(--papel); border: 2px solid var(--linea); border-radius: 18px; padding: 16px; margin: 14px 0; }
+.resumen img { width: 120px; height: 90px; object-fit: cover; border-radius: 10px; flex: none; }
+.resumen b { display: block; font-size: 1.35rem; }
+.resumen span { display: block; color: var(--suave); }
+.total { width: 100%; border-collapse: collapse; margin: 8px 0 20px; font-size: 1.4rem; }
+.total td { padding: 14px 4px; border-top: 2px solid var(--linea); border-bottom: 2px solid var(--linea); }
+.total td:last-child { text-align: right; font-weight: 700; font-family: Lora, serif; font-size: 1.8rem; color: var(--burdeo); }
+.pequeno { font-size: 1rem; margin-top: 12px; }
+.exito { text-align: center; background: var(--salvia-claro); border-radius: 20px; padding: 32px 24px; }
+.exito > span { display: inline-grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: var(--salvia); color: var(--papel); font-size: 3rem; font-weight: 700; }
+.exito .botones { justify-content: center; }
+.consejo--ok { background: var(--salvia-claro); }
+.consejo--ok b { color: var(--salvia); }
+.cuenta-pie { margin-top: 36px; padding-top: 22px; border-top: 2px solid var(--linea); display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; color: var(--suave); }
+.cuenta-pie p { margin: 0; }
+
 .abrev { width: 100%; border-collapse: collapse; background: var(--papel); border-radius: 16px; overflow: hidden; }
 .abrev td { padding: 12px 18px; border-bottom: 1px solid var(--linea); vertical-align: top; }
 .abrev td:first-child { font-weight: 700; white-space: nowrap; color: var(--burdeo); width: 1%; }
@@ -242,7 +289,8 @@ svg.textura path { stroke: var(--hilo); stroke-width: 2.4; fill: none; stroke-li
   .muestra-mini { display: flex; align-items: center; width: auto; max-width: 320px; }
   .ficha-cabeza .muestra-mini svg.textura { width: 110px; height: 80px; flex: none; }
   .portada svg { max-width: 420px; }
-  .entradas, .ficha, .pasos-tienda, .tecnicas { grid-template-columns: 1fr; }
+  .entradas, .ficha, .tecnicas, .compra { grid-template-columns: 1fr; }
+  .vista .pasos-tienda { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dos { grid-template-columns: 1fr; }
 }
 @media (max-width: 520px) {
@@ -257,9 +305,13 @@ svg.textura path { stroke: var(--hilo); stroke-width: 2.4; fill: none; stroke-li
   .fila__ir { display: none; }
   .boton { width: 100%; }
   .ayuda { flex-direction: column; align-items: flex-start; }
+  .menu .menu__cuenta { grid-column: 1 / -1; }
+  .vista .pasos-tienda { grid-template-columns: 1fr; }
+  .formulario, .compra { padding: 20px; }
+  .resumen img { width: 90px; height: 70px; }
 }
 @media print {
-  .cabecera, .pie, .botones, .mini, .volver, .navegar, .check, .ampliar, .zoom { display: none !important; }
+  .cabecera, .pie, .botones, .mini, .aviso-prueba, .consejo--ok, .volver, .navegar, .check, .ampliar, .zoom { display: none !important; }
   body { background: #fff; color: #000; font-size: 13pt; }
   .paso, .ficha section, .bloque { break-inside: avoid; border-color: #999; }
   .ficha-cabeza, .ficha-cabeza:has(.foto--ficha), .ficha-cabeza:has(.foto--ficha.sin-foto) { grid-template-columns: 1fr; gap: 14px; break-inside: avoid; }
