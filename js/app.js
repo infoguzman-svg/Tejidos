@@ -1,7 +1,25 @@
 (function () {
   "use strict";
 
-  var D = window.TEJIDOS["palillos"];
+  var T = window.TEJIDOS;
+  var D = T["palillos"]; // las lecciones son de palillos
+  var TECNICAS = {
+    palillos: { nombre: "Palillos", txt: "Con dos palillos: bufandas, gorros, chalecos y chales." },
+    crochet: { nombre: "Crochet", txt: "Con un solo gancho: posavasos, cuadrados de la abuela, mantas y amigurumis." },
+  };
+  var NIVELES = [
+    ["Principiante", "Para su primer proyecto. Pocos pasos y un solo punto."],
+    ["Básico", "Ya sabe los puntos básicos y quiere armar una prenda sencilla."],
+    ["Intermedio", "Lee un patrón con soltura y quiere aprender técnicas nuevas."],
+    ["Avanzado", "Proyectos con varias piezas, formas y terminaciones finas."],
+  ];
+  // Todos los patrones juntos, cada uno sabe de qué técnica es.
+  var TODOS = [];
+  Object.keys(TECNICAS).forEach(function (t) {
+    if (!T[t]) return;
+    T[t].patrones.forEach(function (p) { p.tecnica = t; TODOS.push(p); });
+  });
+  function deTecnica(t) { return TODOS.filter(function (p) { return p.tecnica === t; }); }
   var vista = document.getElementById("vista");
   var CLAVE = "tejidos:aprendidas";
 
@@ -58,6 +76,16 @@
       .replace(/\brev\b/gi, "revés")
       .replace(/\bLD\b/g, "lado derecho")
       .replace(/\bLR\b/g, "lado revés")
+      .replace(/\bV(\d+)/g, "Vuelta $1")
+      .replace(/\bmpa\b/gi, "medio punto alto")
+      .replace(/\bpb\b/gi, "punto bajo")
+      .replace(/\bpa\b/gi, "punto alto")
+      .replace(/\bpe\b/gi, "punto enano")
+      .replace(/\bcad\b/gi, "cadenetas")
+      .replace(/\baum\b/gi, "aumento")
+      .replace(/\bdism\b/gi, "disminución")
+      .replace(/\besp\b/gi, "espacio")
+      .replace(/\blaz\b/gi, "lazada")
       .replace(/(\d),(\d)/g, "$1 coma $2")
       .replace(/\bmm\b/g, "milímetros")
       .replace(/\bcm\b/g, "centímetros")
@@ -124,15 +152,52 @@
     "arroz": function (r, c) { return (r + c) % 2 ? "o" : "v"; },
     "damero": function (r, c) { return (Math.floor(r / 4) + Math.floor(c / 4)) % 2 ? "o" : "v"; },
   };
+  REGLAS["calado"] = function (r, c) { return (r + c) % 2 ? "h" : "o"; };
+  REGLAS["trenza"] = function (r, c) {
+    var k = c % 8;
+    if (k < 2) return "o";
+    if (r % 8 === 3) return k < 5 ? "/" : "b";
+    return "v";
+  };
+  // Dibujos para crochet (cada celda es un punto)
+  var CROCHET = {
+    "cadeneta": function () { return "c"; },
+    "pb": function () { return "x"; },
+    "mpa": function () { return "t"; },
+    "pa": function () { return "a"; },
+    "granny": function (r, c) { return (c + (r % 2 ? 2 : 0)) % 4 === 3 ? "" : "a"; },
+    "abanico": function (r, c) { var k = (c + (r % 2 ? 3 : 0)) % 6; return k === 0 ? "" : "f" + k; },
+    "arcos": function (r, c) { return (c + (r % 2 ? 1 : 0)) % 3 === 0 ? "r" : ""; },
+  };
   var tipoPunto = {};
-  D.puntos.forEach(function (p) { tipoPunto[p.id] = p.tipo; });
+  Object.keys(TECNICAS).forEach(function (t) {
+    if (T[t]) T[t].puntos.forEach(function (p) { tipoPunto[t + ":" + p.id] = p.tipo; });
+  });
+  function tipoDe(p) { return tipoPunto[(p.tecnica || "palillos") + ":" + p.punto]; }
+  function celda(m, x, y) {
+    function L(a, b, c2, d2) { return "M" + (x + a) + " " + (y + b) + "L" + (x + c2) + " " + (y + d2); }
+    switch (m) {
+      case "v": return "M" + (x + 3) + " " + (y + 2) + "L" + (x + 9) + " " + (y + 13) + "L" + (x + 15) + " " + (y + 2);
+      case "o": return "M" + (x + 2) + " " + (y + 10) + "Q" + (x + 9) + " " + (y + 2) + " " + (x + 16) + " " + (y + 10);
+      case "h": return "M" + (x + 9) + " " + (y + 3) + "a4.5 4.5 0 1 0 0.01 0";
+      case "/": return L(2, 13, 16, 2);
+      case "b": return L(2, 2, 16, 13);
+      case "c": return "M" + (x + 1) + " " + (y + 8) + "Q" + (x + 9) + " " + (y + 1) + " " + (x + 17) + " " + (y + 8) + "Q" + (x + 9) + " " + (y + 15) + " " + (x + 1) + " " + (y + 8);
+      case "x": return L(4, 3, 14, 12) + L(14, 3, 4, 12);
+      case "t": return L(9, 4, 9, 13) + L(4, 4, 14, 4);
+      case "a": return L(9, 2, 9, 14) + L(4, 2, 14, 2) + L(6, 9, 12, 6);
+      case "r": return "M" + (x + 2) + " " + (y + 14) + "Q" + (x + 27) + " " + (y - 10) + " " + (x + 52) + " " + (y + 14);
+    }
+    if (m && m[0] === "f") { // un rayo del abanico, todos salen del mismo punto de abajo
+      var k = +m[1], cx = x - (k - 3) * 18 + 9, ang = (k - 3) * 0.5;
+      return "M" + cx + " " + (y + 14) + "L" + (cx + Math.sin(ang) * 30).toFixed(1) + " " + (y + 14 - Math.cos(ang) * 13).toFixed(1);
+    }
+    return "";
+  }
   function textura(tipo, cols, filas) {
-    var w = 18, h = 15, d = "", regla = REGLAS[tipo] || REGLAS.jersey;
+    var w = 18, h = 15, d = "", regla = REGLAS[tipo] || CROCHET[tipo] || REGLAS.jersey;
     for (var r = 0; r < filas; r++) for (var c = 0; c < cols; c++) {
-      var x = c * w, y = (filas - 1 - r) * h;
-      d += regla(r, c) === "v"
-        ? "M" + (x + 3) + " " + (y + 2) + "L" + (x + 9) + " " + (y + 13) + "L" + (x + 15) + " " + (y + 2)
-        : "M" + (x + 2) + " " + (y + 10) + "Q" + (x + 9) + " " + (y + 2) + " " + (x + 16) + " " + (y + 10);
+      d += celda(regla(r, c), c * w, (filas - 1 - r) * h);
     }
     return '<svg class="textura" viewBox="0 0 ' + cols * w + " " + filas * h + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="' + d + '"/></svg>';
   }
@@ -159,7 +224,7 @@
       "</svg></section>" +
       '<div class="entradas">' +
       '<a class="entrada" href="#aprender"><b>Aprender</b><span>' + D.lecciones.length + ' lecciones, desde urdir hasta coser.</span><i>Ir a las lecciones →</i></a>' +
-      '<a class="entrada" href="#patrones"><b>Patrones</b><span>' + D.patrones.length + ' proyectos con instrucciones completas.</span><i>Ver los patrones →</i></a>' +
+      '<a class="entrada" href="#patrones"><b>Patrones</b><span>' + TODOS.length + ' proyectos de palillos y crochet, por nivel.</span><i>Ver los patrones →</i></a>' +
       '<a class="entrada" href="#tienda"><b>Tienda</b><span>Diseños propios para comprar.</span><i>Ir a la tienda →</i></a>' +
       "</div>" +
       '<div class="ayuda">' + ICONO_OIDO + "<p><strong>¿Le cuesta leer?</strong> En cada lección y patrón encontrará el botón verde <strong>Escuchar</strong>. También puede agrandar la letra arriba, en <strong>Letra</strong>.</p></div>" +
@@ -212,28 +277,65 @@
       "</div></div>";
   }
 
-  function tarjeta(p) {
-    return '<a class="tarjeta" href="#patron/' + p.id + '">' + textura(tipoPunto[p.punto], 20, 10) +
+  function tarjeta(p, sinTecnica) {
+    return '<a class="tarjeta" href="#patron/' + p.id + '">' + textura(tipoDe(p), 20, 10) +
       '<div><div class="etiquetas"><span class="etiqueta">' + esc(p.nivel) + "</span>" +
+      (sinTecnica ? "" : '<span class="etiqueta etiqueta--tec">' + esc(TECNICAS[p.tecnica].nombre) + "</span>") +
       '<span class="etiqueta etiqueta--precio">' + (p.precio ? pesos(p.precio) : "Gratis") + "</span></div>" +
       "<h3>" + esc(p.titulo) + "</h3><p>" + esc(p.descripcion) + "</p><i>Ver patrón →</i></div></a>";
   }
 
+  // Paso 1: elegir con qué se quiere tejer
   function patrones() {
-    return '<div class="marco vista"><h1>Patrones</h1><p class="suave">Proyectos completos, del más fácil al más trabajado. Todos se pueden imprimir y escuchar.</p>' +
-      '<div class="tarjetas">' + D.patrones.map(tarjeta).join("") + "</div></div>";
+    return '<div class="marco vista"><h1>Patrones</h1><p class="suave">¿Con qué quiere tejer? Elija una opción para ver los patrones, ordenados del más fácil al más trabajado.</p>' +
+      '<div class="tecnicas">' + Object.keys(TECNICAS).map(function (t) {
+        var lista = deTecnica(t);
+        return '<a class="tecnica" href="#patrones/' + t + '">' + textura(t === "crochet" ? "granny" : "trenza", 16, 7) +
+          "<div><b>" + esc(TECNICAS[t].nombre) + "</b><span>" + esc(TECNICAS[t].txt) + "</span>" +
+          '<span class="tecnica__n">' + lista.length + " patrones, de principiante a avanzado</span><i>Ver patrones de " + esc(TECNICAS[t].nombre.toLowerCase()) + " →</i></div></a>";
+      }).join("") + "</div></div>";
+  }
+
+  // Paso 2: patrones de una técnica, agrupados por nivel
+  function patronesDe(t) {
+    if (!TECNICAS[t] || !T[t]) return null;
+    var lista = deTecnica(t), otra = t === "crochet" ? "palillos" : "crochet";
+    var html = '<div class="marco vista"><a class="volver" href="#patrones">← Elegir otra técnica</a>' +
+      "<h1>Patrones de " + esc(TECNICAS[t].nombre.toLowerCase()) + '</h1><p class="suave">Todos se pueden imprimir y escuchar. Toque un nivel para ir directo.</p>' +
+      '<nav class="niveles" aria-label="Niveles">' + NIVELES.map(function (n, i) {
+        var k = lista.filter(function (p) { return p.nivel === n[0]; }).length;
+        return k ? '<a href="#patrones/' + t + '/nivel-' + i + '">' + esc(n[0]) + " <span>" + k + "</span></a>" : "";
+      }).join("") + "</nav>";
+    NIVELES.forEach(function (n, i) {
+      var del = lista.filter(function (p) { return p.nivel === n[0]; });
+      if (!del.length) return;
+      html += '<section class="grupo nivel" id="nivel-' + i + '"><h2>' + esc(n[0]) + '</h2><p class="suave">' + esc(n[1]) + "</p>" +
+        '<div class="tarjetas">' + del.map(function (p) { return tarjeta(p, true); }).join("") + "</div></section>";
+    });
+    if (!T[t].lecciones.length) {
+      html += '<section class="grupo" id="puntos"><h2>Cómo se hace cada punto</h2><p class="suave">Los puntos que usan estos patrones.</p><div class="muestras">' +
+        T[t].puntos.map(function (p) {
+          return '<article class="muestra-c">' + textura(p.tipo, 14, 6) + "<div><h3>" + esc(p.nombre) + '</h3><span class="etiqueta">' + esc(p.abrev) + "</span><ol>" +
+            p.como.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + '</ol><p class="suave">' + esc(p.nota) + "</p></div></article>";
+        }).join("") + "</div></section>" +
+        '<section class="grupo"><h2>Abreviaturas</h2><table class="abrev"><tbody>' +
+        T[t].abreviaturas.map(function (a) { return "<tr><td>" + esc(a[0]) + "</td><td>" + esc(a[1]) + "</td></tr>"; }).join("") + "</tbody></table></section>";
+    }
+    html += '<div class="navegar"><span></span><a class="boton" href="#patrones/' + otra + '">Ver patrones de ' + esc(TECNICAS[otra].nombre.toLowerCase()) + " →</a></div>";
+    return html + "</div>";
   }
 
   function patron(id) {
-    var p = porId(D.patrones, id);
+    var p = porId(TODOS, id);
     if (!p) return null;
+    var fuente = T[p.tecnica];
     var n = 0;
     var lista = function (xs) { return "<ul>" + xs.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"; };
-    return '<div class="marco vista"><a class="volver" href="#patrones">← Volver a los patrones</a>' +
-      '<div class="ficha-cabeza"><div><div class="etiquetas"><span class="etiqueta">' + esc(p.nivel) + '</span> <span class="etiqueta etiqueta--precio">' +
+    return '<div class="marco vista"><a class="volver" href="#patrones/' + p.tecnica + '">← Volver a los patrones de ' + esc(TECNICAS[p.tecnica].nombre.toLowerCase()) + "</a>" +
+      '<div class="ficha-cabeza"><div><div class="etiquetas"><span class="etiqueta">' + esc(p.nivel) + '</span> <span class="etiqueta etiqueta--tec">' + esc(TECNICAS[p.tecnica].nombre) + '</span> <span class="etiqueta etiqueta--precio">' +
       (p.precio ? pesos(p.precio) : "Gratis") + "</span></div><h1>" + esc(p.titulo) + '</h1><p class="suave">' + esc(p.descripcion) + "</p>" +
       '<div class="botones"><button class="boton boton--escuchar" type="button" id="escuchar-todo" aria-pressed="false">' + ICONO_PLAY + " Escuchar el patrón</button>" +
-      '<button class="boton" type="button" id="imprimir">Imprimir</button></div></div>' + textura(tipoPunto[p.punto], 18, 12) + "</div>" +
+      '<button class="boton" type="button" id="imprimir">Imprimir</button></div></div>' + textura(tipoDe(p), 18, 12) + "</div>" +
       '<div class="ficha"><section><h3>Materiales</h3>' + lista(p.materiales) + "</section>" +
       "<section><h3>Tamaño</h3><p>" + esc(p.tamano) + "</p></section>" +
       "<section><h3>Muestra</h3><p>" + esc(p.muestra) + "</p></section></div>" +
@@ -250,15 +352,19 @@
       }).join("") +
       '<div class="dos" style="margin-top:28px"><section class="bloque"><h3>Medidas del trabajo terminado</h3><table class="medidas"><tbody>' +
       p.medidas.map(function (m) { return "<tr><td>" + esc(m[0]) + "</td><td>" + esc(m[1]) + "</td></tr>"; }).join("") + "</tbody></table></section>" +
-      '<section class="bloque"><h3>Lecciones que le ayudan</h3><ul>' + p.lecciones.map(function (lid) {
-        var l = porId(D.lecciones, lid);
-        return l ? '<li><a href="#leccion/' + l.id + '">' + esc(l.titulo) + "</a></li>" : "";
-      }).join("") + "</ul></section></div>" +
+      (p.lecciones && p.lecciones.length
+        ? '<section class="bloque"><h3>Lecciones que le ayudan</h3><ul>' + p.lecciones.map(function (lid) {
+            var l = porId(fuente.lecciones, lid);
+            return l ? '<li><a href="#leccion/' + l.id + '">' + esc(l.titulo) + "</a></li>" : "";
+          }).join("") + "</ul></section>"
+        : '<section class="bloque"><h3>¿No recuerda un punto?</h3><p>Vea paso a paso cómo se hace cada punto de ' + esc(TECNICAS[p.tecnica].nombre.toLowerCase()) +
+          '.</p><p><a href="#patrones/' + p.tecnica + '/puntos">Ver cómo se hace cada punto →</a></p></section>') + "</div>" +
+      (p.nota ? '<div class="consejo"><b>Importante:</b> ' + esc(p.nota) + "</div>" : "") +
       '<p class="derechos">Diseño y patrón de Chile Tejidos. Para uso personal. Puede vender las prendas que teja con este patrón mencionando a Chile Tejidos.</p></div>';
   }
 
   function tienda() {
-    var venta = D.patrones.filter(function (p) { return p.precio > 0; });
+    var venta = TODOS.filter(function (p) { return p.precio > 0; });
     var html = '<div class="marco vista"><h1>Tienda</h1><p class="suave">Diseños propios de Chile Tejidos, con instrucciones completas para imprimir y escuchar.</p>';
     if (venta.length) html += '<div class="tarjetas">' + venta.map(tarjeta).join("") + "</div>";
     else html += '<div class="vacio"><h2>Muy pronto, nuevos diseños</h2><p>Estamos preparando los primeros diseños exclusivos. Mientras tanto, puede tejer gratis los patrones de práctica.</p>' +
@@ -292,17 +398,18 @@
     var html = null, menu = h[0], item = null;
     if (h[0] === "inicio") html = inicio();
     else if (h[0] === "aprender") html = aprender();
-    else if (h[0] === "patrones") html = patrones();
+    else if (h[0] === "patrones") html = h[1] ? patronesDe(h[1]) : patrones();
     else if (h[0] === "tienda") html = tienda();
     else if (h[0] === "leccion") { html = leccion(h[1]); menu = "aprender"; item = porId(D.lecciones, h[1]); }
-    else if (h[0] === "patron") { html = patron(h[1]); menu = "patrones"; item = porId(D.patrones, h[1]); }
+    else if (h[0] === "patron") { html = patron(h[1]); menu = "patrones"; item = porId(TODOS, h[1]); }
     if (!html) { html = inicio(); menu = "inicio"; }
     vista.innerHTML = html;
     document.querySelectorAll("[data-menu]").forEach(function (a) {
       if (a.dataset.menu === menu) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
-    document.title = (item ? (item.titulo + " · ") : "") + "Chile Tejidos";
-    window.scrollTo(0, 0);
+    document.title = (item ? (item.titulo + " · ") : (menu === "patrones" && TECNICAS[h[1]] ? "Patrones de " + TECNICAS[h[1]].nombre.toLowerCase() + " · " : "")) + "Chile Tejidos";
+    var destino = h[2] && document.getElementById(h[2]);
+    if (destino) destino.scrollIntoView(); else window.scrollTo(0, 0);
     vista.focus({ preventScroll: true });
 
     if (item) conectarLectura(item);
@@ -320,5 +427,5 @@
   mostrar();
 
   document.getElementById("fuentes").innerHTML = "Referencias: " +
-    D.fuentes.map(function (f) { return '<a href="' + esc(f[1]) + '" target="_blank" rel="noopener">' + esc(f[0]) + "</a>"; }).join("");
+    D.fuentes.concat(T.crochet ? T.crochet.fuentes : []).map(function (f) { return '<a href="' + esc(f[1]) + '" target="_blank" rel="noopener">' + esc(f[0]) + "</a>"; }).join("");
 })();
