@@ -210,24 +210,12 @@
 
   // ---------------------------------------------------------- vistas
   function inicio() {
-    var tela = "";
-    for (var r = 0; r < 5; r++) for (var c = 0; c < 9; c++) {
-      var x = 70 + c * 22, y = 300 + r * 18;
-      tela += "M" + (x + 3) + " " + (y + 2) + "L" + (x + 11) + " " + (y + 15) + "L" + (x + 19) + " " + (y + 2);
-    }
     return '<div class="marco vista">' +
       '<section class="portada"><div class="portada__txt">' +
       "<h1>Aprender a tejer, con calma y paso a paso.</h1>" +
       "<p>Instrucciones con letra grande, que también puede escuchar. Elija por dónde quiere empezar.</p>" +
       '<div class="botones"><a class="boton boton--lleno" href="#aprender">Empezar a aprender</a><a class="boton" href="#patrones">Ver patrones</a></div></div>' +
-      '<svg viewBox="0 0 420 400" role="img" aria-label="Ovillo de lana con palillos y un tejido">' +
-      '<g class="tela"><rect x="56" y="290" width="226" height="104" rx="10"/><path d="' + tela + '"/></g>' +
-      '<line class="pal" x1="40" y1="290" x2="300" y2="282"/><circle class="bola" cx="304" cy="282" r="9"/>' +
-      '<circle class="ovillo" cx="290" cy="160" r="110"/>' +
-      '<path class="vuelta" d="M190 120c50 20 140 20 196 -6M182 160c60 24 160 24 216 0M190 205c55 22 150 22 200 -4M236 62c-20 50 -20 150 10 205M300 52c-24 60 -24 160 8 214"/>' +
-      '<path class="hebra" d="M196 210c-40 40 -90 30 -120 78"/>' +
-      '<line class="pal" x1="345" y1="30" x2="230" y2="255"/><circle class="bola" cx="348" cy="24" r="9"/>' +
-      "</svg></section>" +
+      '</section>' +
       '<div class="entradas">' +
       '<a class="entrada" href="#aprender"><b>Aprender</b><span>' + D.lecciones.length + ' lecciones, desde urdir hasta coser.</span><i>Ir a las lecciones →</i></a>' +
       '<a class="entrada" href="#patrones"><b>Patrones</b><span>' + TODOS.length + ' proyectos de palillos y crochet, por nivel.</span><i>Ver los patrones →</i></a>' +
@@ -735,7 +723,4 @@
   // (salvo que esté enviando un formulario: ahí el formulario decide adónde ir).
   C.alCambiar(function () { if (!vista.querySelector("button[disabled]")) mostrar(); });
   mostrar();
-
-  document.getElementById("fuentes").innerHTML = "Referencias: " +
-    D.fuentes.concat(T.crochet ? T.crochet.fuentes : []).map(function (f) { return '<a href="' + esc(f[1]) + '" target="_blank" rel="noopener">' + esc(f[0]) + "</a>"; }).join("");
 })();

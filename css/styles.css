@@ -80,16 +80,8 @@ main:focus { outline: none; }
 .botones { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 28px; }
 
 /* Inicio */
-.portada { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; align-items: center; margin-bottom: 40px; }
+.portada { margin-bottom: 40px; }
 .portada__txt p { font-size: 1.35rem; color: var(--suave); max-width: 32ch; }
-.portada svg { width: 100%; height: auto; display: block; }
-.portada .ovillo { fill: var(--burdeo); }
-.portada .vuelta { stroke: var(--papel); stroke-width: 3; fill: none; opacity: .55; }
-.portada .pal { stroke: var(--salvia); stroke-width: 7; stroke-linecap: round; }
-.portada .bola { fill: var(--salvia); }
-.portada .hebra { stroke: var(--burdeo); stroke-width: 3; fill: none; }
-.portada .tela path { stroke: var(--hilo); stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.portada .tela rect { fill: var(--hilo-fondo); }
 .entradas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .entrada { display: flex; flex-direction: column; gap: 6px; background: var(--papel); border: 2px solid var(--linea); border-radius: 18px; padding: 26px; text-decoration: none; color: var(--tinta); box-shadow: var(--sombra); }
 .entrada:hover { border-color: var(--burdeo); }
@@ -288,7 +280,6 @@ svg.textura path { stroke: var(--hilo); stroke-width: 2.4; fill: none; stroke-li
   .acciones { flex-direction: column; }
   .muestra-mini { display: flex; align-items: center; width: auto; max-width: 320px; }
   .ficha-cabeza .muestra-mini svg.textura { width: 110px; height: 80px; flex: none; }
-  .portada svg { max-width: 420px; }
   .entradas, .ficha, .tecnicas, .compra { grid-template-columns: 1fr; }
   .vista .pasos-tienda { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dos { grid-template-columns: 1fr; }
@@ -311,7 +302,7 @@ svg.textura path { stroke: var(--hilo); stroke-width: 2.4; fill: none; stroke-li
   .resumen img { width: 90px; height: 70px; }
 }
 @media print {
-  .cabecera, .pie, .botones, .mini, .aviso-prueba, .consejo--ok, .volver, .navegar, .check, .ampliar, .zoom { display: none !important; }
+  .cabecera, .pie, .ngb-pie, .botones, .mini, .aviso-prueba, .consejo--ok, .volver, .navegar, .check, .ampliar, .zoom { display: none !important; }
   body { background: #fff; color: #000; font-size: 13pt; }
   .paso, .ficha section, .bloque { break-inside: avoid; border-color: #999; }
   .ficha-cabeza, .ficha-cabeza:has(.foto--ficha), .ficha-cabeza:has(.foto--ficha.sin-foto) { grid-template-columns: 1fr; gap: 14px; break-inside: avoid; }
@@ -323,3 +314,12 @@ svg.textura path { stroke: var(--hilo); stroke-width: 2.4; fill: none; stroke-li
   .foto figcaption { background: #fff; font-size: 7pt; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Pie de autor NGB (igual que en los otros proyectos NGB) */
+.ngb-pie { background: #071E3B; color: #A9C1DE; margin-top: 8px; }
+.ngb-pie .marco { display: flex; align-items: center; justify-content: center; padding-top: 16px; padding-bottom: 16px; }
+.ngb-marca { display: inline-flex; align-items: center; gap: 10px; color: #A9C1DE; text-decoration: none; font-size: 1.05rem; }
+.ngb-marca img { width: 32px; height: auto; border-radius: 7px; background: #fff; padding: 2px; }
+.ngb-marca b { font-family: "Montserrat", "Atkinson Hyperlegible", system-ui, sans-serif; font-weight: 800; color: #fff; margin-left: 4px; letter-spacing: .02em; }
+.ngb-marca b i { font-style: normal; color: #F7941D; }
+.ngb-marca:hover span, .ngb-marca:focus-visible span { color: #fff; }
