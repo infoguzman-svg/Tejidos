@@ -1140,4 +1140,33 @@
       lecciones: [],
     }
   );
+
+  // ================================================================ LECCIONES DE CROCHET POR PATRÓN
+  var LECC = {
+    "posavasos": ["c-cadeneta", "c-punto-bajo", "c-vueltas", "c-rematar"],
+    "bufanda-crochet": ["c-cadeneta", "c-vueltas", "c-rematar"],
+    "cuadrado-abuela": ["c-redondo", "c-color", "c-rematar"],
+    "gorro-crochet": ["c-redondo", "c-aumentar", "c-leer"],
+    "manta-abuela": ["c-redondo", "c-color", "c-leer"],
+    "chal-abanicos": ["c-vueltas", "c-leer"],
+    "pollito": ["c-redondo", "c-aumentar", "c-leer"],
+    "carpeta": ["c-redondo", "c-leer", "c-rematar"],
+    "toallita-crochet": ["c-cadeneta", "c-vueltas", "c-rematar"],
+    "cintillo-crochet": ["c-cadeneta", "c-vueltas", "c-rematar"],
+    "coletero": ["c-nudo", "c-redondo", "c-rematar"],
+    "cuello-infinito": ["c-cadeneta", "c-redondo", "c-rematar"],
+    "bolsa-malla": ["c-redondo", "c-aumentar", "c-leer"],
+    "gorro-pescador": ["c-redondo", "c-aumentar", "c-leer"],
+    "cojin-abuela": ["c-redondo", "c-color", "c-rematar"],
+    "bufanda-abanicos": ["c-vueltas", "c-leer"],
+    "manta-ondas": ["c-aumentar", "c-color", "c-leer"],
+    "calabaza": ["c-vueltas", "c-redondo"],
+    "chal-triangulo-abuela": ["c-vueltas", "c-leer"],
+    "canasto-trapillo": ["c-redondo", "c-aumentar"],
+    "chaleco-abuela": ["c-redondo", "c-color", "c-leer"],
+    "cardigan-crochet": ["c-aumentar", "c-leer", "c-rematar"],
+    "blusa-abanicos": ["c-vueltas", "c-leer"],
+    "osito": ["c-redondo", "c-aumentar", "c-leer"],
+  };
+  C.forEach(function (p) { if (LECC[p.id] && (!p.lecciones || !p.lecciones.length)) p.lecciones = LECC[p.id]; });
 })();

@@ -218,7 +218,7 @@
       '<div class="botones"><a class="boton boton--lleno" href="#aprender">Empezar a aprender</a><a class="boton" href="#patrones">Ver patrones</a></div></div>' +
       '</section>' +
       '<div class="entradas">' +
-      '<a class="entrada" href="#aprender"><b>Aprender</b><span>' + D.lecciones.length + ' lecciones, desde urdir hasta coser.</span><i>Ir a las lecciones →</i></a>' +
+      '<a class="entrada" href="#aprender"><b>Aprender</b><span>' + (D.lecciones.length + (T.crochet ? T.crochet.lecciones.length : 0)) + ' lecciones de palillos y crochet, paso a paso.</span><i>Ir a las lecciones →</i></a>' +
       '<a class="entrada" href="#patrones"><b>Patrones</b><span>' + TODOS.length + ' proyectos de palillos y crochet, por nivel.</span><i>Ver los patrones →</i></a>' +
       '<a class="entrada" href="#tienda"><b>Tienda</b><span>Diseños propios para comprar.</span><i>Ir a la tienda →</i></a>' +
       "</div>" +
@@ -270,14 +270,21 @@
   }
 
 
+  // Busca una lección en palillos o en crochet
+  function tecnicaDeLeccion(id) {
+    for (var k in TECNICAS) if (T[k] && porId(T[k].lecciones, id)) return k;
+    return null;
+  }
   function leccion(id) {
-    var i = -1;
-    D.lecciones.forEach(function (l, k) { if (l.id === id) i = k; });
-    if (i < 0) return null;
-    var l = D.lecciones[i], ant = D.lecciones[i - 1], sig = D.lecciones[i + 1];
+    var tec = tecnicaDeLeccion(id);
+    if (!tec) return null;
+    var LL = T[tec].lecciones, i = -1;
+    LL.forEach(function (l, k) { if (l.id === id) i = k; });
+    var l = LL[i], ant = LL[i - 1], sig = LL[i + 1];
     var hecha = leer(CLAVE, []).indexOf(l.id) >= 0;
-    return '<div class="marco vista"><a class="volver" href="#aprender">← Volver a las lecciones</a>' +
-      '<p class="suave">Lección ' + (i + 1) + " de " + D.lecciones.length + " · " + esc(l.grupo) + "</p>" +
+    var volver = tec === "crochet" ? "#aprender/crochet" : "#aprender";
+    return '<div class="marco vista"><a class="volver" href="' + volver + '">← Volver a las lecciones de ' + esc(TECNICAS[tec].nombre.toLowerCase()) + "</a>" +
+      '<p class="suave">' + esc(TECNICAS[tec].nombre) + " · Lección " + (i + 1) + " de " + LL.length + " · " + esc(l.grupo) + "</p>" +
       "<h1>" + esc(l.titulo) + '</h1><p class="suave">' + esc(l.resumen) + "</p>" +
       '<div class="botones"><button class="boton boton--escuchar" type="button" id="escuchar-todo" aria-pressed="false">' + ICONO_PLAY + " Escuchar la lección</button></div>" +
       '<ol class="pasos">' + l.pasos.map(function (p, k) {
@@ -286,7 +293,7 @@
       '<div class="consejo"><b>Consejo:</b> ' + esc(l.consejo) + "</div>" +
       '<label class="check"><input type="checkbox" id="aprendida"' + (hecha ? " checked" : "") + "> Ya aprendí esta lección</label>" +
       '<div class="navegar">' + (ant ? '<a class="boton" href="#leccion/' + ant.id + '">← Anterior</a>' : "<span></span>") +
-      (sig ? '<a class="boton boton--lleno" href="#leccion/' + sig.id + '">Siguiente: ' + esc(sig.titulo) + " →</a>" : '<a class="boton boton--lleno" href="#patrones">Ir a los patrones →</a>') +
+      (sig ? '<a class="boton boton--lleno" href="#leccion/' + sig.id + '">Siguiente: ' + esc(sig.titulo) + " →</a>" : '<a class="boton boton--lleno" href="#patrones/' + tec + '">Ir a los patrones de ' + esc(TECNICAS[tec].nombre.toLowerCase()) + " →</a>") +
       "</div></div>";
   }
 
@@ -491,7 +498,7 @@
         ? '<section class="bloque"><h3>Lecciones que le ayudan</h3><ul>' + p.lecciones.map(function (lid) {
             var l = porId(fuente.lecciones, lid);
             return l ? '<li><a href="#leccion/' + l.id + '">' + esc(l.titulo) + "</a></li>" : "";
-          }).join("") + "</ul></section>"
+          }).join("") + '</ul><p><a href="#aprender/' + p.tecnica + '/puntos-basicos">Ver los puntos básicos →</a></p></section>'
         : '<section class="bloque"><h3>¿No recuerda un punto?</h3><p>Vea paso a paso cómo se hace cada punto de ' + esc(TECNICAS[p.tecnica].nombre.toLowerCase()) +
           '.</p><p><a href="#aprender/' + p.tecnica + '/puntos-basicos">Ver cómo se hace cada punto →</a></p></section>') + "</div>" +
       (p.nota ? '<div class="consejo"><b>Importante:</b> ' + esc(p.nota) + "</div>" : "") +
@@ -746,7 +753,7 @@
     else if (h[0] === "clave-nueva") { html = C.usuario() ? formClaveNueva() : formEntrar(); menu = "cuenta"; }
     else if (h[0] === "comprar") { html = comprar(h[1]); menu = "tienda"; }
     else if (h[0] === "pago") { html = pago(h[1], h[2]); menu = "tienda"; }
-    else if (h[0] === "leccion") { html = leccion(h[1]); menu = "aprender"; item = porId(D.lecciones, h[1]); }
+    else if (h[0] === "leccion") { html = leccion(h[1]); menu = "aprender"; item = tecnicaDeLeccion(h[1]) ? porId(T[tecnicaDeLeccion(h[1])].lecciones, h[1]) : null; }
     else if (h[0] === "patron") {
       html = patron(h[1]); item = porId(TODOS, h[1]);
       var de = sessionStorage.getItem("tejidos:desde");
