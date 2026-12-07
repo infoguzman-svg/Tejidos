@@ -28,11 +28,15 @@
       </div>
     </div>
     <nav class="marco menu" aria-label="Menú principal">
-      <a href="#inicio" data-menu="inicio">Inicio</a>
-      <a href="#aprender" data-menu="aprender">Aprender</a>
-      <a href="#patrones" data-menu="patrones">Patrones</a>
-      <a href="#tienda" data-menu="tienda">Tienda</a>
-      <a href="#mis-patrones" data-menu="cuenta" class="menu__cuenta">Mis patrones</a>
+      <div class="menu__grupo">
+        <a href="#inicio" data-menu="inicio">Inicio</a>
+        <a href="#aprender" data-menu="aprender">Aprender</a>
+        <a href="#patrones" data-menu="patrones">Patrones</a>
+      </div>
+      <div class="menu__grupo menu__grupo--tienda">
+        <a href="#tienda" data-menu="tienda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Tienda</a>
+        <a href="#mis-patrones" data-menu="cuenta" class="menu__cuenta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Mis patrones</a>
+      </div>
     </nav>
   </header>
 
