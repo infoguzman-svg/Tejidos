@@ -418,6 +418,32 @@ svg.textura path { stroke: var(--hilo); stroke-width: 2.4; fill: none; stroke-li
   .formulario, .compra { padding: 20px; }
   .resumen img { width: 90px; height: 70px; }
 }
+/* Cabecera compacta (2026-12-07): medidas en px para que no crezca al agrandar la letra */
+.cabecera__fila { padding-top: 10px; padding-bottom: 8px; gap: 10px; flex-wrap: nowrap; }
+.marca { font-size: 22px; gap: 10px; }
+.marca svg { width: 44px; height: 44px; }
+.letra { gap: 4px; }
+.letra__t { font-size: 14px; }
+.letra button { width: 40px; height: 40px; border-radius: 10px; font-size: 14px; }
+.letra .l1 { font-size: 17px; }
+.letra .l2 { font-size: 21px; }
+.menu { gap: 10px; padding-bottom: 10px; }
+.menu__grupo { padding: 3px; gap: 2px; border-radius: 14px; }
+.menu a { font-size: 17px; min-height: 44px; padding: 6px 15px; border-radius: 11px; gap: 6px; }
+.menu a svg { width: 17px; height: 17px; }
+@media (max-width: 520px) {
+  .cabecera__fila { padding-top: 8px; padding-bottom: 6px; }
+  .marca { font-size: 19px; gap: 8px; }
+  .marca svg { width: 36px; height: 36px; }
+  .letra button { width: 36px; height: 36px; font-size: 13px; }
+  .letra .l1 { font-size: 15px; }
+  .letra .l2 { font-size: 18px; }
+  .menu { display: flex; flex-direction: column; gap: 6px; padding-bottom: 8px; }
+  .menu__grupo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .menu__grupo--tienda { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .menu a { font-size: 16px; min-height: 42px; padding: 4px 6px; }
+  html.letra-1 .atajos > *, html.letra-2 .atajos > * { flex-basis: 100%; }
+}
 @media print {
   .cabecera, .pie, .ngb-pie, .botones, .mini, .aviso-prueba, .consejo--ok, .volver, .navegar, .check, .ampliar, .zoom { display: none !important; }
   body { background: #fff; color: #000; font-size: 13pt; }
