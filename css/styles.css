@@ -97,6 +97,46 @@ main:focus { outline: none; }
 
 /* Inicio */
 .portada { margin-bottom: 40px; }
+/* Inicio: vitrina con fotos que pasan lento + destacados por nivel */
+.vitrina { position: relative; min-height: 440px; border-radius: 22px; overflow: hidden; display: flex; align-items: flex-end; background: var(--linea); }
+.vitrina__fotos { position: absolute; inset: 0; }
+.vitrina__fotos figure { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity 2s ease; }
+.vitrina__fotos figure.ver { opacity: 1; }
+.vitrina__fotos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vitrina__fotos figcaption { position: absolute; left: 8px; bottom: 8px; font-size: 11px; padding: 1px 7px; border-radius: 4px; background: rgb(255 253 248 / 82%); color: #574d46; }
+.vitrina__caja { position: relative; margin: 28px; max-width: 540px; padding: 28px 30px 22px; border-radius: 20px; background: color-mix(in srgb, var(--papel) 95%, transparent); box-shadow: 0 10px 34px rgb(40 25 20 / 20%); }
+.vitrina__caja h1 { font-size: clamp(2rem, 3.6vw, 2.7rem); }
+.vitrina__caja p { font-size: 1.25rem; color: var(--suave); margin: 0; }
+.vitrina__caja .botones { margin-bottom: 0; }
+.vitrina__puntos { position: absolute; right: 22px; bottom: 22px; display: flex; gap: 8px; }
+.vitrina__puntos i { width: 12px; height: 12px; border-radius: 50%; background: rgb(255 255 255 / 55%); border: 1px solid rgb(0 0 0 / 15%); transition: background .6s; }
+.vitrina__puntos i.on { background: #fff; }
+.sec-titulo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin: 44px 0 16px; }
+.sec-titulo h2 { margin: 0; }
+.sec-titulo a { color: var(--burdeo); font-weight: 700; text-decoration: none; }
+.sec-titulo a:hover { text-decoration: underline; }
+.destacados { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-bottom: 40px; }
+.destacado { display: flex; flex-direction: column; background: var(--papel); border: 2px solid var(--linea); border-radius: 18px; overflow: hidden; text-decoration: none; color: var(--tinta); }
+.destacado:hover, .destacado:focus-visible { border-color: var(--burdeo); }
+.destacado__foto { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
+.destacado__foto img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
+.destacado:hover .destacado__foto img { transform: scale(1.04); }
+.destacado__foto small { position: absolute; left: 6px; bottom: 6px; font-size: 10px; padding: 1px 6px; border-radius: 4px; background: rgb(255 253 248 / 80%); color: #574d46; }
+.destacado__tx { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 16px 18px; }
+.destacado__tx b { font-family: Lora, serif; font-size: 1.25rem; font-weight: 600; line-height: 1.2; }
+.destacado__tx em { font-style: normal; color: var(--suave); font-size: 1rem; }
+@media (max-width: 900px) { .destacados { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .vitrina { min-height: 0; flex-direction: column; align-items: stretch; background: none; overflow: visible; }
+  .vitrina__fotos { position: relative; height: 240px; border-radius: 20px; overflow: hidden; }
+  .vitrina__caja { margin: -40px 10px 0; padding: 22px 20px 20px; }
+  .vitrina__puntos { top: 14px; bottom: auto; right: 16px; }
+  .vitrina__fotos figcaption { top: 10px; bottom: auto; }
+  .destacados { gap: 12px; }
+  .destacado__tx { padding: 10px 12px 14px; }
+  .destacado__tx b { font-size: 1.1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .vitrina__fotos figure, .destacado__foto img { transition: none; } }
 .portada__txt p { font-size: 1.35rem; color: var(--suave); max-width: 32ch; }
 .entradas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .entrada { display: flex; flex-direction: column; gap: 6px; background: var(--papel); border: 2px solid var(--linea); border-radius: 18px; padding: 26px; text-decoration: none; color: var(--tinta); box-shadow: var(--sombra); }

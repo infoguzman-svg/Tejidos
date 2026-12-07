@@ -210,13 +210,42 @@
   }
 
   // ---------------------------------------------------------- vistas
+  // Portada: fotos que pasan lento (vitrina) y un patrón destacado por nivel
+  var VITRINA = ["manta-trenzas", "cuadrado-abuela", "sueter-raglan", "osito", "manta-ondas"];
+  var DESTACADOS = ["pano", "bolsa-malla", "gorro-trenzas", "osito"];
+  var relojVitrina = null;
+  function moverVitrina() {
+    clearInterval(relojVitrina); relojVitrina = null;
+    var v = vista.querySelector(".vitrina");
+    if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var k = 0;
+    relojVitrina = setInterval(function () {
+      var fs = v.querySelectorAll(".vitrina__fotos figure"), ps = v.querySelectorAll(".vitrina__puntos i");
+      if (!fs.length || !document.body.contains(v)) { clearInterval(relojVitrina); return; }
+      fs[k].classList.remove("ver"); if (ps[k]) ps[k].classList.remove("on");
+      k = (k + 1) % fs.length;
+      fs[k].classList.add("ver"); if (ps[k]) ps[k].classList.add("on");
+    }, 6000);
+  }
   function inicio() {
     return '<div class="marco vista">' +
-      '<section class="portada"><div class="portada__txt">' +
-      "<h1>Aprender a tejer, con calma y paso a paso.</h1>" +
-      "<p>Instrucciones con letra grande, que también puede escuchar. Elija por dónde quiere empezar.</p>" +
+      '<section class="vitrina" aria-label="Portada">' +
+      '<div class="vitrina__fotos">' + VITRINA.map(function (id, i) {
+        var p = porId(TODOS, id);
+        return p ? '<figure class="' + (i === 0 ? "ver" : "") + '"><img src="' + esc(p.foto) + '" alt="' + esc(p.titulo) + ', imagen referencial"' + (i ? ' loading="lazy"' : "") + ">" +
+          "<figcaption>" + esc(p.titulo) + " · Imagen referencial</figcaption></figure>" : "";
+      }).join("") + "</div>" +
+      '<div class="vitrina__caja"><h1>Aprender a tejer, con calma y paso a paso.</h1>' +
+      "<p>Palillos y crochet, con letra grande y para escuchar. Elija por dónde quiere empezar.</p>" +
       '<div class="botones"><a class="boton boton--lleno" href="#aprender">Empezar a aprender</a><a class="boton" href="#patrones">Ver patrones</a></div></div>' +
-      '</section>' +
+      '<div class="vitrina__puntos" aria-hidden="true">' + VITRINA.map(function (id, i) { return '<i class="' + (i === 0 ? "on" : "") + '"></i>'; }).join("") + "</div>" +
+      "</section>" +
+      '<div class="sec-titulo"><h2>Un proyecto para cada nivel</h2><a href="#patrones">Ver todos los patrones →</a></div>' +
+      '<div class="destacados">' + DESTACADOS.map(function (id) {
+        var p = porId(TODOS, id);
+        return p ? '<a class="destacado" href="#patron/' + esc(p.id) + '"><span class="destacado__foto"><img src="' + esc(p.foto) + '" alt="" loading="lazy"><small>Imagen referencial</small></span>' +
+          '<span class="destacado__tx"><span class="etiqueta etiqueta--nivel' + claseNivel(p.nivel) + '">' + esc(p.nivel) + "</span><b>" + esc(p.titulo) + "</b><em>" + esc(TECNICAS[p.tecnica].nombre) + "</em></span></a>" : "";
+      }).join("") + "</div>" +
       '<div class="entradas">' +
       '<a class="entrada" href="#aprender"><b>Aprender</b><span>' + (D.lecciones.length + (T.crochet ? T.crochet.lecciones.length : 0)) + ' lecciones de palillos y crochet, paso a paso.</span><i>Ir a las lecciones →</i></a>' +
       '<a class="entrada" href="#patrones"><b>Patrones</b><span>' + TODOS.length + ' proyectos de palillos y crochet, por nivel.</span><i>Ver los patrones →</i></a>' +
@@ -785,6 +814,7 @@
       });
     }
     if (h[0] === "aprender") conectarAtajos();
+    moverVitrina();
     conectarCuenta();
     var imp = vista.querySelector("#imprimir");
     if (imp) imp.addEventListener("click", function () { window.print(); });
