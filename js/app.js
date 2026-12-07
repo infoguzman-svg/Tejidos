@@ -232,7 +232,16 @@
       if (!grupos[l.grupo]) { grupos[l.grupo] = []; orden.push(l.grupo); }
       grupos[l.grupo].push([l, i]);
     });
-    var html = '<div class="marco vista"><h1>Aprender a tejer</h1><p class="suave">Vaya en orden. Cada lección tiene pocos pasos y se puede escuchar.</p>';
+    var html = '<div class="marco vista"><div class="cabeza-aprender"><h1>Aprender a tejer</h1>' +
+      '<div class="atajos"><button type="button" class="boton atajo" id="ver-abrev"><span aria-hidden="true">Ab</span> Abreviaturas</button>' +
+      '<details class="menu-puntos"><summary class="boton atajo"><span aria-hidden="true">✦</span> Puntos básicos <i aria-hidden="true">▾</i></summary>' +
+      '<nav class="menu-puntos__lista" aria-label="Ir a un punto básico"><p class="menu-puntos__titulo">Ir directo a un punto</p>' +
+      D.puntos.map(function (p) {
+        return '<button type="button" data-punto="punto-' + esc(p.id) + '"><span class="menu-puntos__muestra">' + textura(p.tipo, 5, 3) + "</span>" +
+          "<span><b>" + esc(p.nombre) + "</b><small>" + esc(p.multiplo) + "</small></span></button>";
+      }).join("") +
+      '<button type="button" class="menu-puntos__todos" data-punto="puntos-basicos">Ver todos los puntos ↓</button></nav></details></div></div>' +
+      '<p class="suave">Vaya en orden. Cada lección tiene pocos pasos y se puede escuchar.</p>';
     orden.forEach(function (g) {
       html += '<section class="grupo"><h2>' + esc(g) + '</h2><ul class="filas">';
       grupos[g].forEach(function (par) {
@@ -242,13 +251,12 @@
       });
       html += "</ul></section>";
     });
-    html += '<section class="grupo"><h2>Los puntos básicos</h2><p class="suave">Así se ve cada tejido por el lado derecho.</p><div class="muestras">' +
+    html += '<section class="grupo" id="puntos-basicos"><h2>Los puntos básicos</h2><p class="suave">Así se ve cada tejido por el lado derecho.</p><div class="muestras">' +
       D.puntos.map(function (p) {
-        return '<article class="muestra-c">' + textura(p.tipo, 14, 8) + "<div><h3>" + esc(p.nombre) + '</h3><span class="etiqueta">' + esc(p.multiplo) + "</span><ol>" +
+        return '<article class="muestra-c" id="punto-' + esc(p.id) + '">' + textura(p.tipo, 14, 8) + "<div><h3>" + esc(p.nombre) + '</h3><span class="etiqueta">' + esc(p.multiplo) + "</span><ol>" +
           p.como.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + '</ol><p class="suave">' + esc(p.nota) + "</p></div></article>";
       }).join("") + "</div></section>";
-    html += '<section class="grupo"><h2>Abreviaturas</h2><p class="suave">Las que más aparecen en los patrones.</p><table class="abrev"><tbody>' +
-      D.abreviaturas.map(function (a) { return "<tr><td>" + esc(a[0]) + "</td><td>" + esc(a[1]) + "</td></tr>"; }).join("") + "</tbody></table></section>";
+    // Las abreviaturas ya no van al final: se ven en el resumen del botón "Abreviaturas".
     return html + "</div>";
   }
 
@@ -275,6 +283,55 @@
   // Foto ilustrativa del patrón (si existe). Si no carga, se muestra el dibujo del punto.
   var ICONO_LUPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
   var BOTON_AMPLIAR = '<button type="button" class="ampliar">' + ICONO_LUPA + "<span>Ampliar</span></button>";
+
+  // Resumen de abreviaturas (ventana sobre la página de Aprender)
+  function resumenAbrev() {
+    detener();
+    var d = document.createElement("div");
+    d.className = "zoom";
+    d.setAttribute("role", "dialog");
+    d.setAttribute("aria-modal", "true");
+    d.setAttribute("aria-label", "Resumen de abreviaturas");
+    d.innerHTML = '<div class="zoom__caja zoom__caja--texto"><button type="button" class="zoom__cerrar">✕ Cerrar</button>' +
+      '<h2>Abreviaturas</h2><p class="suave">Las que más aparecen en los patrones de palillos.</p><dl class="abrev-resumen">' +
+      D.abreviaturas.map(function (a) { return "<div><dt>" + esc(a[0]) + "</dt><dd>" + esc(a[1]) + "</dd></div>"; }).join("") + "</dl></div>";
+    var antes = document.activeElement;
+    function cerrar() {
+      d.remove();
+      document.removeEventListener("keydown", tecla);
+      document.documentElement.classList.remove("con-zoom");
+      if (antes) antes.focus();
+    }
+    function tecla(e) { if (e.key === "Escape") cerrar(); }
+    d.addEventListener("click", function (e) { if (e.target === d || e.target.closest(".zoom__cerrar")) cerrar(); });
+    document.addEventListener("keydown", tecla);
+    document.body.appendChild(d);
+    document.documentElement.classList.add("con-zoom");
+    d.querySelector(".zoom__cerrar").focus();
+  }
+  function conectarAtajos() {
+    var ab = vista.querySelector("#ver-abrev");
+    if (ab) ab.addEventListener("click", resumenAbrev);
+    var menu = vista.querySelector(".menu-puntos");
+    if (!menu) return;
+    function fuera(e) { if (!menu.contains(e.target)) menu.open = false; }
+    function esc2(e) { if (e.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary").focus(); } }
+    document.addEventListener("click", fuera);
+    document.addEventListener("keydown", esc2);
+    window.addEventListener("hashchange", function quitar() {
+      document.removeEventListener("click", fuera); document.removeEventListener("keydown", esc2);
+      window.removeEventListener("hashchange", quitar);
+    });
+    menu.querySelectorAll("[data-punto]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var el = document.getElementById(b.dataset.punto);
+        menu.open = false;
+        if (!el) return;
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        el.classList.remove("resaltado"); void el.offsetWidth; el.classList.add("resaltado");
+      });
+    });
+  }
 
   // Vista grande (zoom) de la foto o de la muestra del punto
   function ampliar(p, que) {
@@ -715,6 +772,7 @@
         f.addEventListener("click", function () { ampliar(item, f.classList.contains("muestra-mini") ? "punto" : "foto"); });
       });
     }
+    if (h[0] === "aprender") conectarAtajos();
     conectarCuenta();
     var imp = vista.querySelector("#imprimir");
     if (imp) imp.addEventListener("click", function () { window.print(); });

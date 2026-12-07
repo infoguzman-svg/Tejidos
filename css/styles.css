@@ -220,6 +220,49 @@ svg.textura path { stroke: var(--hilo); stroke-width: 2.4; fill: none; stroke-li
 .zoom__pie { margin: 12px 4px 0; color: var(--tinta); font-size: 1.15rem; }
 .zoom__pie b { font-family: Lora, serif; font-size: 1.5rem; }
 .zoom__pie ol { margin: 8px 0 0; padding-left: 24px; }
+
+/* Aprender: botones "Abreviaturas" y "Puntos básicos" junto al título */
+.cabeza-aprender { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: .3em; }
+.cabeza-aprender h1 { margin: 0; }
+.atajos { display: flex; flex-wrap: wrap; gap: 10px; position: relative; }
+.atajo { min-height: 54px; padding: 10px 20px; font-size: 1.1rem; background: var(--papel); color: var(--burdeo); }
+.atajo > span { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 99px; background: var(--burdeo-claro); color: var(--burdeo); font-size: .85rem; font-weight: 800; }
+.atajo:hover, .atajo:focus-visible { background: var(--burdeo); color: var(--papel); }
+.atajo:hover > span, .atajo:focus-visible > span { background: var(--papel); }
+.menu-puntos { position: relative; }
+.menu-puntos summary { list-style: none; cursor: pointer; }
+.menu-puntos summary::-webkit-details-marker { display: none; }
+.menu-puntos summary i { font-style: normal; font-size: .9rem; transition: transform .2s; }
+.menu-puntos[open] summary { background: var(--burdeo); color: var(--papel); }
+.menu-puntos[open] summary > span { background: var(--papel); }
+.menu-puntos[open] summary i { transform: rotate(180deg); }
+.menu-puntos__lista { position: absolute; right: 0; top: calc(100% + 10px); z-index: 30; width: min(360px, 90vw); max-height: min(70vh, 560px); overflow: auto;
+  background: var(--papel); border: 2px solid var(--linea); border-radius: 18px; box-shadow: 0 14px 40px rgb(40 25 20 / 18%); padding: 10px; }
+.menu-puntos__titulo { margin: 4px 10px 8px; font-size: .9rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+.menu-puntos__lista button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 8px 10px; border: 0; border-radius: 12px; background: none; color: var(--tinta); font: inherit; text-align: left; cursor: pointer; }
+.menu-puntos__lista button + button { border-top: 1px solid var(--linea); border-radius: 0 0 12px 12px; }
+.menu-puntos__lista button:hover, .menu-puntos__lista button:focus-visible { background: var(--burdeo-claro); border-radius: 12px; }
+.menu-puntos__lista b { display: block; font-size: 1.1rem; }
+.menu-puntos__lista small { display: block; color: var(--suave); font-size: .9rem; }
+.menu-puntos__muestra { flex: none; width: 56px; height: 40px; border-radius: 8px; overflow: hidden; border: 1px solid var(--linea); }
+.menu-puntos__muestra svg { display: block; width: 100%; height: 100%; }
+.menu-puntos__lista .menu-puntos__todos { justify-content: center; font-weight: 700; color: var(--burdeo); }
+.muestra-c, #puntos-basicos { scroll-margin-top: 20px; }
+.muestra-c.resaltado { animation: resaltar 2.2s ease-out; }
+@keyframes resaltar { 0%, 40% { border-color: var(--burdeo); box-shadow: 0 0 0 4px var(--burdeo-claro); } 100% { border-color: var(--linea); box-shadow: none; } }
+.zoom__caja--texto { width: min(640px, 100%); padding: 24px 24px 20px; }
+.zoom__caja--texto h2 { margin: 0 0 4px; padding-right: 130px; }
+.abrev-resumen { margin: 16px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+.abrev-resumen div { display: flex; gap: 12px; align-items: baseline; padding: 10px 4px; border-bottom: 1px solid var(--linea); }
+.abrev-resumen dt { flex: none; min-width: 3.2em; font-weight: 800; color: var(--burdeo); }
+.abrev-resumen dd { margin: 0; }
+@media (max-width: 640px) {
+  .atajos { width: 100%; }
+  .atajos > * { flex: 1 1 0; }
+  .atajo { width: 100%; padding: 10px 12px; }
+  .menu-puntos__lista { right: 0; width: calc(100vw - 40px); }
+  .abrev-resumen { grid-template-columns: 1fr; }
+}
 .foto:not(.sin-foto) + svg.textura { display: none; }
 .ficha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 8px 0 32px; }
 .ficha section, .bloque { background: var(--papel); border: 2px solid var(--linea); border-radius: 16px; padding: 20px 22px; }

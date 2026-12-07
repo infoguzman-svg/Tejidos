@@ -157,7 +157,7 @@ window.TEJIDOS["palillos"] = {
         "Al final de una instrucción suele aparecer el total de puntos que debería tener. Cuente para confirmar.",
         "Marque con lápiz las corridas que ya tejió.",
       ],
-      consejo: "Revise el listado de abreviaturas de esta página cuando tenga dudas.",
+      consejo: "Cuando tenga dudas, toque el botón «Abreviaturas» al lado del título de Aprender.",
     },
     {
       id: "coser",
