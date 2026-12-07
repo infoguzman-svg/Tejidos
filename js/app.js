@@ -226,22 +226,29 @@
       "</div>";
   }
 
-  function aprender() {
-    var hechas = leer(CLAVE, []), grupos = {}, orden = [];
-    D.lecciones.forEach(function (l, i) {
+  function aprender(t) {
+    t = t === "crochet" ? "crochet" : "palillos";
+    var F = T[t], hechas = leer(CLAVE, []), grupos = {}, orden = [];
+    function sub(p) { return p.multiplo || (p.abrev ? "Abreviatura: " + p.abrev : ""); }
+    F.lecciones.forEach(function (l, i) {
       if (!grupos[l.grupo]) { grupos[l.grupo] = []; orden.push(l.grupo); }
       grupos[l.grupo].push([l, i]);
     });
     var html = '<div class="marco vista"><div class="cabeza-aprender"><h1>Aprender a tejer</h1>' +
-      '<div class="atajos"><button type="button" class="boton atajo" id="ver-abrev"><span aria-hidden="true">Ab</span> Abreviaturas</button>' +
+      '<div class="atajos"><button type="button" class="boton atajo" id="ver-abrev" data-tec="' + t + '"><span aria-hidden="true">Ab</span> Abreviaturas</button>' +
       '<details class="menu-puntos"><summary class="boton atajo"><span aria-hidden="true">✦</span> Puntos básicos <i aria-hidden="true">▾</i></summary>' +
-      '<nav class="menu-puntos__lista" aria-label="Ir a un punto básico"><p class="menu-puntos__titulo">Ir directo a un punto</p>' +
-      D.puntos.map(function (p) {
+      '<nav class="menu-puntos__lista" aria-label="Ir a un punto básico"><p class="menu-puntos__titulo">Puntos de ' + esc(TECNICAS[t].nombre.toLowerCase()) + "</p>" +
+      F.puntos.map(function (p) {
         return '<button type="button" data-punto="punto-' + esc(p.id) + '"><span class="menu-puntos__muestra">' + textura(p.tipo, 5, 3) + "</span>" +
-          "<span><b>" + esc(p.nombre) + "</b><small>" + esc(p.multiplo) + "</small></span></button>";
+          "<span><b>" + esc(p.nombre) + "</b><small>" + esc(sub(p)) + "</small></span></button>";
       }).join("") +
       '<button type="button" class="menu-puntos__todos" data-punto="puntos-basicos">Ver todos los puntos ↓</button></nav></details></div></div>' +
-      '<p class="suave">Vaya en orden. Cada lección tiene pocos pasos y se puede escuchar.</p>';
+      '<nav class="tecnica-tabs" aria-label="Técnica">' + ["palillos", "crochet"].map(function (k) {
+        return '<a href="#aprender' + (k === "crochet" ? "/crochet" : "") + '"' + (k === t ? ' aria-current="page"' : "") + ">" + esc(TECNICAS[k].nombre) + "</a>";
+      }).join("") + "</nav>" +
+      '<p class="suave">' + (F.lecciones.length
+        ? "Vaya en orden. Cada lección tiene pocos pasos y se puede escuchar."
+        : "Los puntos básicos del crochet, uno por uno. Con ellos se tejen todos los patrones de crochet de la página.") + "</p>";
     orden.forEach(function (g) {
       html += '<section class="grupo"><h2>' + esc(g) + '</h2><ul class="filas">';
       grupos[g].forEach(function (par) {
@@ -251,14 +258,17 @@
       });
       html += "</ul></section>";
     });
-    html += '<section class="grupo" id="puntos-basicos"><h2>Los puntos básicos</h2><p class="suave">Así se ve cada tejido por el lado derecho.</p><div class="muestras">' +
-      D.puntos.map(function (p) {
-        return '<article class="muestra-c" id="punto-' + esc(p.id) + '">' + textura(p.tipo, 14, 8) + "<div><h3>" + esc(p.nombre) + '</h3><span class="etiqueta">' + esc(p.multiplo) + "</span><ol>" +
+    html += '<section class="grupo" id="puntos-basicos"><h2>Los puntos básicos' + (t === "crochet" ? " del crochet" : "") + '</h2><p class="suave">' +
+      (t === "crochet" ? "Cómo se hace cada punto y cómo se ve." : "Así se ve cada tejido por el lado derecho.") + '</p><div class="muestras">' +
+      F.puntos.map(function (p) {
+        return '<article class="muestra-c" id="punto-' + esc(p.id) + '">' + textura(p.tipo, 14, 8) + "<div><h3>" + esc(p.nombre) + '</h3><span class="etiqueta">' + esc(sub(p)) + "</span><ol>" +
           p.como.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + '</ol><p class="suave">' + esc(p.nota) + "</p></div></article>";
       }).join("") + "</div></section>";
-    // Las abreviaturas ya no van al final: se ven en el resumen del botón "Abreviaturas".
+    if (t === "crochet") html += '<div class="navegar"><span></span><a class="boton" href="#patrones/crochet">Ver patrones de crochet →</a></div>';
+    // Las abreviaturas no van al final: se ven en el resumen del botón "Abreviaturas".
     return html + "</div>";
   }
+
 
   function leccion(id) {
     var i = -1;
@@ -285,7 +295,8 @@
   var BOTON_AMPLIAR = '<button type="button" class="ampliar">' + ICONO_LUPA + "<span>Ampliar</span></button>";
 
   // Resumen de abreviaturas (ventana sobre la página de Aprender)
-  function resumenAbrev() {
+  function resumenAbrev(t) {
+    t = t === "crochet" ? "crochet" : "palillos";
     detener();
     var d = document.createElement("div");
     d.className = "zoom";
@@ -293,8 +304,8 @@
     d.setAttribute("aria-modal", "true");
     d.setAttribute("aria-label", "Resumen de abreviaturas");
     d.innerHTML = '<div class="zoom__caja zoom__caja--texto"><button type="button" class="zoom__cerrar">✕ Cerrar</button>' +
-      '<h2>Abreviaturas</h2><p class="suave">Las que más aparecen en los patrones de palillos.</p><dl class="abrev-resumen">' +
-      D.abreviaturas.map(function (a) { return "<div><dt>" + esc(a[0]) + "</dt><dd>" + esc(a[1]) + "</dd></div>"; }).join("") + "</dl></div>";
+      '<h2>Abreviaturas</h2><p class="suave">Las que más aparecen en los patrones de ' + esc(TECNICAS[t].nombre.toLowerCase()) + '.</p><dl class="abrev-resumen">' +
+      T[t].abreviaturas.map(function (a) { return "<div><dt>" + esc(a[0]) + "</dt><dd>" + esc(a[1]) + "</dd></div>"; }).join("") + "</dl></div>";
     var antes = document.activeElement;
     function cerrar() {
       d.remove();
@@ -311,7 +322,7 @@
   }
   function conectarAtajos() {
     var ab = vista.querySelector("#ver-abrev");
-    if (ab) ab.addEventListener("click", resumenAbrev);
+    if (ab) ab.addEventListener("click", function () { resumenAbrev(ab.dataset.tec); });
     var menu = vista.querySelector(".menu-puntos");
     if (!menu) return;
     function fuera(e) { if (!menu.contains(e.target)) menu.open = false; }
@@ -421,15 +432,9 @@
       html += '<section class="grupo nivel" id="nivel-' + i + '"><h2>' + esc(n[0]) + '</h2><p class="suave">' + esc(n[1]) + "</p>" +
         '<div class="tarjetas">' + del.map(function (p) { return tarjeta(p, true); }).join("") + "</div></section>";
     });
-    if (!T[t].lecciones.length) {
-      html += '<section class="grupo" id="puntos"><h2>Cómo se hace cada punto</h2><p class="suave">Los puntos que usan estos patrones.</p><div class="muestras">' +
-        T[t].puntos.map(function (p) {
-          return '<article class="muestra-c">' + textura(p.tipo, 14, 6) + "<div><h3>" + esc(p.nombre) + '</h3><span class="etiqueta">' + esc(p.abrev) + "</span><ol>" +
-            p.como.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + '</ol><p class="suave">' + esc(p.nota) + "</p></div></article>";
-        }).join("") + "</div></section>" +
-        '<section class="grupo"><h2>Abreviaturas</h2><table class="abrev"><tbody>' +
-        T[t].abreviaturas.map(function (a) { return "<tr><td>" + esc(a[0]) + "</td><td>" + esc(a[1]) + "</td></tr>"; }).join("") + "</tbody></table></section>";
-    }
+    html += '<section class="grupo aprender-aviso" id="puntos"><div><h2>¿No recuerda un punto o una abreviatura?</h2><p class="suave">' +
+      "Los puntos básicos y las abreviaturas de " + esc(TECNICAS[t].nombre.toLowerCase()) + ' están en Aprender.</p></div>' +
+      '<a class="boton" href="#aprender/' + t + '/puntos-basicos">Ir a Aprender ' + esc(TECNICAS[t].nombre.toLowerCase()) + " →</a></section>";
     html += '<div class="navegar"><span></span><a class="boton" href="#patrones/' + otra + '">Ver patrones de ' + esc(TECNICAS[otra].nombre.toLowerCase()) + " →</a></div>";
     return html + "</div>";
   }
@@ -488,7 +493,7 @@
             return l ? '<li><a href="#leccion/' + l.id + '">' + esc(l.titulo) + "</a></li>" : "";
           }).join("") + "</ul></section>"
         : '<section class="bloque"><h3>¿No recuerda un punto?</h3><p>Vea paso a paso cómo se hace cada punto de ' + esc(TECNICAS[p.tecnica].nombre.toLowerCase()) +
-          '.</p><p><a href="#patrones/' + p.tecnica + '/puntos">Ver cómo se hace cada punto →</a></p></section>') + "</div>" +
+          '.</p><p><a href="#aprender/' + p.tecnica + '/puntos-basicos">Ver cómo se hace cada punto →</a></p></section>') + "</div>" +
       (p.nota ? '<div class="consejo"><b>Importante:</b> ' + esc(p.nota) + "</div>" : "") +
       '<p class="derechos">Diseño y patrón de Chile Tejidos. Para uso personal. Puede vender las prendas que teja con este patrón mencionando a Chile Tejidos.</p></div>';
   }
@@ -730,7 +735,7 @@
     var h = (location.hash || "#inicio").slice(1).split("/");
     var html = null, menu = h[0], item = null;
     if (h[0] === "inicio") html = inicio();
-    else if (h[0] === "aprender") html = aprender();
+    else if (h[0] === "aprender") html = aprender(h[1]);
     else if (h[0] === "patrones") html = h[1] ? patronesDe(h[1]) : patrones();
     else if (h[0] === "tienda") html = tienda();
     else if (h[0] === "mis-patrones") { html = misPatrones(); menu = "cuenta"; }

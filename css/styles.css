@@ -250,6 +250,13 @@ svg.textura path { stroke: var(--hilo); stroke-width: 2.4; fill: none; stroke-li
 .muestra-c, #puntos-basicos { scroll-margin-top: 20px; }
 .muestra-c.resaltado { animation: resaltar 2.2s ease-out; }
 @keyframes resaltar { 0%, 40% { border-color: var(--burdeo); box-shadow: 0 0 0 4px var(--burdeo-claro); } 100% { border-color: var(--linea); box-shadow: none; } }
+.tecnica-tabs { display: inline-flex; gap: 4px; padding: 4px; margin: 14px 0 6px; border: 2px solid var(--linea); border-radius: 99px; background: var(--papel); }
+.tecnica-tabs a { display: inline-flex; align-items: center; min-height: 50px; padding: 8px 28px; border-radius: 99px; font-weight: 700; font-size: 1.15rem; color: var(--tinta); text-decoration: none; }
+.tecnica-tabs a:hover, .tecnica-tabs a:focus-visible { color: var(--burdeo); background: var(--burdeo-claro); }
+.tecnica-tabs a[aria-current="page"] { background: var(--burdeo); color: var(--papel); }
+.aprender-aviso { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 22px 26px; border: 2px solid var(--linea); border-radius: 18px; background: var(--papel); }
+.aprender-aviso h2 { margin-bottom: 4px; font-size: 1.5rem; }
+.aprender-aviso p { margin: 0; }
 .zoom__caja--texto { width: min(640px, 100%); padding: 24px 24px 20px; }
 .zoom__caja--texto h2 { margin: 0 0 4px; padding-right: 130px; }
 .abrev-resumen { margin: 16px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
