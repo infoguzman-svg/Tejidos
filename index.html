@@ -14,30 +14,32 @@
 <body>
   <a class="saltar" href="#vista">Ir al contenido</a>
 
-  <header class="cabecera">
-    <div class="marco cabecera__fila">
-      <a class="marca" href="#inicio">
+  <header class="cabecera cab">
+    <div class="cab__in">
+      <a class="medallon" href="#inicio" aria-label="Chile Tejidos, ir al inicio">
         <svg viewBox="-52 -52 104 104" aria-hidden="true"><line x1="-44" y1="-30" x2="22" y2="44" stroke="var(--salvia)" stroke-width="4.5" stroke-linecap="round"/><line x1="26" y1="-38" x2="-30" y2="46" stroke="var(--salvia)" stroke-width="4.5" stroke-linecap="round"/><circle cx="-45" cy="-31" r="5" fill="var(--salvia)"/><circle cx="27" cy="-39" r="5" fill="var(--salvia)"/><g transform="translate(-6 -4) scale(.92)"><path d="M2-30C12-46 32-47 42-38C30-29 15-27 2-30Z" fill="var(--salvia)"/><path d="M0-30C-22-28-31 8-25 32L-12 24L0 37L12 24L25 32C31 8 22-28 0-30Z" fill="var(--burdeo)"/><path d="M-9-22C-13 0-13 16-11 23M9-22C13 0 13 16 11 23M0-26V30" stroke="var(--papel)" stroke-width="2" fill="none" opacity=".55"/></g><circle cx="32" cy="30" r="15" fill="var(--burdeo)"/><path d="M18 26C26 30 36 30 46 24M19 36C27 40 37 40 45 34M28 16C24 24 25 36 30 45" stroke="var(--papel)" stroke-width="1.8" fill="none" opacity=".75"/><path d="M18 28C8 34 0 34 -6 26" stroke="var(--burdeo)" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
-        <span>Chile Tejidos</span>
       </a>
-      <div class="letra" role="group" aria-label="Tamaño de la letra">
-        <span class="letra__t">Letra</span>
-        <button type="button" data-letra="0" aria-label="Letra normal">A</button>
-        <button type="button" data-letra="1" aria-label="Letra grande" class="l1">A</button>
-        <button type="button" data-letra="2" aria-label="Letra muy grande" class="l2">A</button>
+      <div class="cab__top">
+        <a class="nombre" href="#inicio"><span>Chile Tejidos</span><small>Palillos y crochet, paso a paso</small></a>
+        <div class="letra" role="group" aria-label="Tamaño de la letra">
+          <span class="letra__t">Letra</span>
+          <button type="button" data-letra="0" aria-label="Letra normal">A</button>
+          <button type="button" data-letra="1" aria-label="Letra grande" class="l1">A</button>
+          <button type="button" data-letra="2" aria-label="Letra muy grande" class="l2">A</button>
+        </div>
       </div>
+      <nav class="cab__nav" aria-label="Menú principal">
+        <div class="cab__grupo">
+          <a class="caluga c-inicio" href="#inicio" data-menu="inicio"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></i>Inicio</a>
+          <a class="caluga c-aprender" href="#aprender" data-menu="aprender"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg></i>Aprender</a>
+          <a class="caluga c-patrones" href="#patrones" data-menu="patrones"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M5 9c4 1 10 1 14 0M5 15c4-1 10-1 14 0M12 4c-3 4-3 12 0 16"/></svg></i>Patrones</a>
+        </div>
+        <div class="cab__grupo cab__grupo--tienda">
+          <a class="caluga" href="#tienda" data-menu="tienda"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></i>Tienda</a>
+          <a class="caluga" href="#mis-patrones" data-menu="cuenta"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></i>Mis patrones</a>
+        </div>
+      </nav>
     </div>
-    <nav class="marco menu" aria-label="Menú principal">
-      <div class="menu__grupo">
-        <a href="#inicio" data-menu="inicio">Inicio</a>
-        <a href="#aprender" data-menu="aprender">Aprender</a>
-        <a href="#patrones" data-menu="patrones">Patrones</a>
-      </div>
-      <div class="menu__grupo menu__grupo--tienda">
-        <a href="#tienda" data-menu="tienda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Tienda</a>
-        <a href="#mis-patrones" data-menu="cuenta" class="menu__cuenta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Mis patrones</a>
-      </div>
-    </nav>
   </header>
 
   <main id="vista" tabindex="-1"></main>
