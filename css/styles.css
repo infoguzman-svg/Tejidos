@@ -188,14 +188,6 @@ svg.textura path { stroke: var(--hilo); stroke-width: 2.4; fill: none; stroke-li
 
 /* Patrones: elegir técnica y niveles */
 .tecnicas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 10px; }
-.tecnica { background: var(--papel); border: 3px solid var(--linea); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: var(--tinta); box-shadow: var(--sombra); }
-.tecnica:hover, .tecnica:focus-visible { border-color: var(--burdeo); }
-.tecnica svg.textura { height: 170px; }
-.tecnica > div { padding: 24px 28px 28px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-.tecnica b { font-family: Lora, serif; font-size: 2rem; font-weight: 600; }
-.tecnica span { color: var(--suave); font-size: 1.15rem; }
-.tecnica .tecnica__n { color: var(--salvia); font-weight: 700; }
-.tecnica i { font-style: normal; color: var(--burdeo); font-weight: 700; font-size: 1.2rem; margin-top: auto; padding-top: 10px; }
 .niveles { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 6px; }
 .niveles a { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 10px 20px; border-radius: 99px; border: 2px solid var(--linea); background: var(--papel); color: var(--tinta); font-weight: 700; font-size: 1.1rem; text-decoration: none; }
 .niveles a:hover, .niveles a:focus-visible { border-color: var(--burdeo); color: var(--burdeo); }
@@ -629,4 +621,40 @@ svg.textura path { stroke: var(--hilo); stroke-width: 2.4; fill: none; stroke-li
   .boton, .boton::before, .caluga, .caluga i { transition: none; }
   .boton:hover::before, .caluga:hover i { transform: none; }
   .vitrina__fotos figure img { animation: none !important; }
+}
+
+/* ==========================================================================
+   Menú de patrones (2026-12-21): tejidos de colores dibujados en SVG. Los
+   colores son --h1 a --h5; al tocar un ovillo cambian corrida por corrida.
+   ========================================================================== */
+.telar { background: var(--papel); border: 3px solid var(--linea); border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--sombra); transition: border-color .3s ease, box-shadow .3s ease; }
+.telar:hover, .telar:focus-within { border-color: var(--h1); box-shadow: 0 12px 28px rgb(60 35 25 / 18%); }
+.h1 { fill: var(--h1); } .h2 { fill: var(--h2); } .h3 { fill: var(--h3); } .h4 { fill: var(--h4); } .h5 { fill: var(--h5); }
+.t1 { stroke: var(--h1); } .t2 { stroke: var(--h2); } .t3 { stroke: var(--h3); } .t4 { stroke: var(--h4); } .t5 { stroke: var(--h5); }
+.telar__tejido { display: block; background: var(--hilo-fondo); overflow: hidden; }
+.telar__tejido svg { display: block; width: 100%; aspect-ratio: 510 / 240; }
+.telar__tejido [class^="h"], .telar__tejido [class^="t"] { transition: fill .5s ease calc(var(--r, 0) * 65ms), stroke .5s ease calc(var(--r, 0) * 65ms), transform .9s ease; }
+.telar__tejido [style*="--r"] { animation: tejerse .5s ease calc(var(--r) * 65ms) both; }
+@keyframes tejerse { from { opacity: 0; } to { opacity: 1; } }
+.cuadro { transition: transform .6s ease; }
+@media (hover: hover) {
+  .telar__tejido use[href="#punto-v"]:hover { transform: translateY(-4px); transition-duration: .5s, .5s, .12s; }
+  .cuadro:hover { transform: scale(.93) rotate(3deg); transition-duration: .25s; }
+}
+.telar__colores { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 12px 28px; background: var(--hilo-fondo); border-bottom: 2px dashed var(--linea); }
+.telar__colores > span { margin-right: auto; font-size: 1.05rem; color: var(--suave); }
+.ovillos { display: flex; gap: 4px; margin: 0 -6px; }
+.ovillo { flex: none; width: 52px; height: 52px; min-height: 0; padding: 2px; border: 3px solid transparent; border-radius: 50%; background: none; cursor: pointer; transition: transform .3s ease; }
+.ovillo svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 2px rgb(60 35 25 / 30%)); }
+.ovillo:hover { transform: rotate(-14deg); }
+.ovillo[aria-pressed="true"] { border-color: var(--tinta); }
+.telar__texto { padding: 24px 28px 28px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; flex: 1; color: var(--tinta); text-decoration: none; }
+.telar__texto > b { font-family: Lora, serif; font-size: 2rem; font-weight: 600; line-height: 1.2; }
+.telar__texto > span:not(.boton) { color: var(--suave); font-size: 1.15rem; }
+.telar__texto > .telar__n:not(.boton) { color: var(--salvia); font-weight: 700; margin-bottom: 10px; }
+.telar__texto .boton { margin-top: auto; }
+@media (max-width: 520px) { .telar__colores, .telar__texto { padding-left: 18px; padding-right: 18px; } }
+@media (prefers-reduced-motion: reduce) {
+  .telar__tejido [style*="--r"] { animation: none; }
+  .telar__tejido use:hover, .cuadro:hover, .ovillo:hover { transform: none !important; }
 }

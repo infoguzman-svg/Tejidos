@@ -452,14 +452,103 @@
       "<h3>" + esc(p.titulo) + "</h3><p>" + esc(p.descripcion) + "</p><i>" + (p.precio && !C.tiene(p.id) ? "Ver detalles y comprar →" : "Ver patrón →") + "</i></div></a>";
   }
 
+  // Tejidos de colores del menú de patrones. Los colores son variables CSS
+  // (--h1 a --h5), así al tocar un ovillo cambia todo el tejido, corrida por corrida.
+  var OVILLOS = [
+    { nombre: "Burdeo", h: ["#7b2d3a", "#f5e8d6", "#dba640", "#7d9270", "#c96a72"] },
+    { nombre: "Mar", h: ["#2c5878", "#f1efe2", "#e3b34f", "#74a9bd", "#d67f66"] },
+    { nombre: "Bosque", h: ["#466043", "#f4ead3", "#cf8a45", "#a3b780", "#a5404a"] },
+    { nombre: "Atardecer", h: ["#b9553a", "#fbedd6", "#e6ae45", "#587f8d", "#d98a8f"] },
+  ];
+  var OVILLO_INICIAL = { palillos: 0, crochet: 1 };
+  function hilos(o) { return o.h.map(function (c, i) { return "--h" + (i + 1) + ":" + c; }).join(";"); }
+
+  // Palillos: jacquard de flores, un punto por letra (1 a 5 = color del hilo)
+  var JACQUARD = [
+    "111111111111", "121212121212", "111111111111", "333333333333",
+    "222222522222", "422225552222", "442255355224", "422553335522",
+    "442255355224", "422225552222", "222222522222", "333333333333",
+    "111111111111", "121212121212",
+  ];
+  function tejidoPalillos() {
+    var W = 19, H = 14.6, COLS = 27, Y = 36, s = "", r, c;
+    for (r = 0; r < JACQUARD.length; r++) {
+      s += '<g style="--r:' + r + '">';
+      for (c = 0; c < COLS; c++) s += '<use href="#punto-v" class="h' + JACQUARD[r][(c + 5) % 12] + '" x="' + (c * W - 1.5).toFixed(1) + '" y="' + (Y + r * H).toFixed(1) + '"/>';
+      s += "</g>";
+    }
+    var lazadas = "";
+    for (c = 0; c < COLS; c++) lazadas += '<use href="#lazada" class="h1" x="' + (c * W - 1.5).toFixed(1) + '" y="8"/>';
+    var lado = "M1.4 1C.8-3.4 5.2-3.8 6.4-.4L9.3 9.6C9.9 13.6 8.8 16.8 7.4 15.8 4 13 1.9 7 1.4 1Z", luz = "M3.6.6C4.4 5 5.8 9 7.6 12.4";
+    return '<svg viewBox="0 0 510 240" aria-hidden="true" focusable="false"><defs>' +
+      '<g id="punto-v"><g id="punto-medio"><path d="' + lado + '" stroke="#1b0f0c" stroke-opacity=".32" stroke-width=".9"/><path d="' + luz + '" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="1.5" stroke-linecap="round"/></g>' +
+      '<use href="#punto-medio" transform="translate(19) scale(-1 1)"/></g>' +
+      '<g id="lazada"><path d="M4.4 27C2.6 14 4.8 2 9.5 2S16.4 14 14.6 27Q12.6 29 10.8 27C12 16 11.4 7.6 9.5 7.6S7 16 8.2 27Q6.4 29 4.4 27Z" stroke="#1b0f0c" stroke-opacity=".35" stroke-width=".9"/><path d="M6 22C5 12 6.6 5 9.4 4.6" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.3" stroke-linecap="round"/></g>' +
+      '<linearGradient id="madera" x2="0" y2="1"><stop stop-color="#f0d3a2"/><stop offset=".45" stop-color="#d3a566"/><stop offset="1" stop-color="#8f6330"/></linearGradient></defs>' +
+      '<rect class="h1" y="34" width="510" height="206"/><rect y="34" width="510" height="206" fill="#000" fill-opacity=".28"/>' + s +
+      '<path d="M-4 15H484L506 21 484 27H-4Z" fill="url(#madera)"/><path d="M0 18.4H484" stroke="#fff" stroke-opacity=".45" stroke-width="1.4"/><g style="--r:0">' + lazadas + "</g></svg>";
+  }
+
+  // Crochet: cuadrados de la abuela, cuatro vueltas de tres varetas
+  function cuadroAbuela() {
+    var v = [], n, lado, i, k;
+    for (n = 1; n <= 4; n++) {
+      var d = "", U = 12.4;
+      for (lado = 0; lado < 4; lado++) for (i = 0; i < n; i++) for (k = -1; k <= 1; k++) {
+        var x = -U * n + 2 * U * (i + 0.5) + k * 7, x0 = n === 1 ? x * 0.35 : -U * n + 2 * U * (i + 0.5) + k * 5.2;
+        x0 = n === 1 ? x0 : x0 * (n - 1) / n;
+        var y = -U * n + 3, y0 = -U * (n - 1) - 1.5;
+        var pts = [[x0, y0], [x, y]].map(function (q) {
+          var a = q[0], b = q[1], t;
+          for (var g = 0; g < lado; g++) { t = a; a = -b; b = t; }
+          return a.toFixed(1) + " " + b.toFixed(1);
+        });
+        d += "M" + pts[0] + "L" + pts[1];
+      }
+      v.push(d);
+    }
+    return v;
+  }
+  function tejidoCrochet() {
+    var v = cuadroAbuela(), s = "", f, c, n;
+    var COL = [[3, 5, 1], [5, 3, 4], [2, 4, 5], [3, 1, 4], [5, 2, 1], [2, 1, 3], [3, 4, 1], [5, 1, 3], [3, 5, 4], [2, 3, 5]];
+    for (f = 0; f < 2; f++) for (c = 0; c < 5; c++) {
+      var q = COL[f * 5 + c];
+      s += '<g transform="translate(' + (51 + c * 102) + " " + (87 + f * 102) + ')"><g class="cuadro" style="--r:' + (f * 3 + c) + '"><rect class="h2" x="-51" y="-51" width="102" height="102"/><rect x="-51" y="-51" width="102" height="102" fill="#4a2c1c" fill-opacity=".42"/>';
+      for (n = 3; n >= 0; n--) s += '<g><use href="#vuelta-' + n + '" stroke="#1b0f0c" stroke-opacity=".38" stroke-width="7.6"/><use href="#vuelta-' + n + '" class="t' + (n === 3 ? 2 : q[n]) + '" stroke-width="6.2"/><use href="#vuelta-' + n + '" stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-dasharray="2.4 2.6"/></g>';
+      s += '<circle class="h' + (q[0] === 3 ? 2 : 3) + '" r="4.6" stroke="#1b0f0c" stroke-opacity=".35"/></g></g>';
+    }
+    return '<svg viewBox="0 0 510 240" aria-hidden="true" focusable="false"><defs>' +
+      v.map(function (d, i) { return '<path id="vuelta-' + i + '" d="' + d + '" fill="none" stroke-linecap="round"/>'; }).join("") +
+      '<linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fdf3dc"/><stop offset=".45" stop-color="#d9b36a"/><stop offset="1" stop-color="#8a6426"/></linearGradient></defs>' + s +
+      '<path d="M510 11H60C48 11 44 8 32 8 18 8 10 13 10 19 10 22 13 23.5 16 22 20 20 25 19 30 22 38 27 48 27 60 27H510Z" fill="url(#metal)" stroke="#7a5820" stroke-opacity=".5"/><path d="M62 15H510" stroke="#fff" stroke-opacity=".6" stroke-width="1.6"/>' +
+      '<g fill="none" stroke-linecap="round"><path d="M92 38C80 28 82 5 90 5S102 24 94 38M112 38C100 28 102 5 110 5S122 24 114 38" stroke="#1b0f0c" stroke-opacity=".35" stroke-width="7.4"/><path class="t1" d="M92 38C80 28 82 5 90 5S102 24 94 38M112 38C100 28 102 5 110 5S122 24 114 38" stroke-width="6"/></g></svg>';
+  }
+  function ovillo(o, i, t) {
+    return '<button type="button" class="ovillo" data-ovillo="' + i + '" style="' + hilos(o) + '" aria-pressed="' + (OVILLO_INICIAL[t] === i) + '" aria-label="Colores ' + esc(o.nombre.toLowerCase()) + '" title="' + esc(o.nombre) + '">' +
+      '<svg viewBox="2 2 44 44" aria-hidden="true"><circle class="h1" cx="24" cy="24" r="20"/><g fill="none" stroke-width="2.6" stroke-linecap="round"><path class="t2" d="M7 19C16 11 28 8 37 11"/><path class="t3" d="M5 26C16 16 31 13 42 17"/><path class="t4" d="M8 35C13 29 19 25 25 23"/><path class="t5" d="M28 21C26 29 28 37 33 42M34 19C32 27 34 34 39 38"/></g></svg></button>';
+  }
+  function conectarOvillos() {
+    vista.querySelectorAll(".telar").forEach(function (t) {
+      t.querySelectorAll("[data-ovillo]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          OVILLOS[+b.dataset.ovillo].h.forEach(function (c, i) { t.style.setProperty("--h" + (i + 1), c); });
+          t.querySelectorAll("[data-ovillo]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        });
+      });
+    });
+  }
+
   // Paso 1: elegir con qué se quiere tejer
   function patrones() {
     return '<div class="marco vista"><h1>Patrones</h1><p class="suave">¿Con qué quiere tejer? Elija una opción para ver los patrones, ordenados del más fácil al más trabajado.</p>' +
       '<div class="tecnicas">' + Object.keys(TECNICAS).map(function (t) {
-        var lista = deTecnica(t);
-        return '<a class="tecnica" href="#patrones/' + t + '">' + textura(t === "crochet" ? "granny" : "trenza", 16, 7) +
-          "<div><b>" + esc(TECNICAS[t].nombre) + "</b><span>" + esc(TECNICAS[t].txt) + "</span>" +
-          '<span class="tecnica__n">' + lista.length + " patrones, de principiante a avanzado</span><i>Ver patrones de " + esc(TECNICAS[t].nombre.toLowerCase()) + " →</i></div></a>";
+        var n = deTecnica(t).length, nombre = esc(TECNICAS[t].nombre), ir = "#patrones/" + t;
+        return '<article class="telar" style="' + hilos(OVILLOS[OVILLO_INICIAL[t]]) + '">' +
+          '<a class="telar__tejido" href="' + ir + '" tabindex="-1" aria-hidden="true">' + (t === "crochet" ? tejidoCrochet() : tejidoPalillos()) + "</a>" +
+          '<div class="telar__colores" role="group" aria-label="Colores del dibujo de ' + nombre.toLowerCase() + '"><span>Pruebe otros colores</span><div class="ovillos">' + OVILLOS.map(function (o, i) { return ovillo(o, i, t); }).join("") + "</div></div>" +
+          '<a class="telar__texto" href="' + ir + '"><b>' + nombre + "</b><span>" + esc(TECNICAS[t].txt) + "</span>" +
+          '<span class="telar__n">' + n + ' patrones, de principiante a avanzado</span><span class="boton boton--' + (t === "crochet" ? "azul" : "burdeo") + '">Ver patrones de ' + nombre.toLowerCase() + "</span></a></article>";
       }).join("") + "</div></div>";
   }
 
@@ -825,6 +914,7 @@
       });
     }
     if (h[0] === "aprender") conectarAtajos();
+    if (h[0] === "patrones" && !h[1]) conectarOvillos();
     moverVitrina();
     var oir = vista.querySelector("#escuchar-inicio");
     if (oir) oir.addEventListener("click", function () {
