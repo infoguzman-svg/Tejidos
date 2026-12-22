@@ -41,6 +41,7 @@
   function pesos(n) { return "$" + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
   function porId(lista, id) { for (var i = 0; i < lista.length; i++) if (lista[i].id === id) return lista[i]; return null; }
 
+  var ICONO_PAUSA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
   var ICONO_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
   var ICONO_STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg>';
   var ICONO_OIDO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
@@ -218,19 +219,24 @@
     clearInterval(relojVitrina); relojVitrina = null;
     var v = vista.querySelector(".vitrina");
     if (!v) return;
-    var chk = v.querySelector("#quieto"), k = 0;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { chk.parentNode.hidden = true; return; }
-    chk.checked = leer("tejidos:quieto", false);
-    v.classList.toggle("quieta", chk.checked);
-    chk.addEventListener("change", function () { guardar("tejidos:quieto", chk.checked); v.classList.toggle("quieta", chk.checked); });
+    var pausa = v.querySelector("#pausa-fotos"), k = 0, quieta = leer("tejidos:quieto", false);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { v.querySelector(".vitrina__control").hidden = true; return; }
+    function pintarPausa() {
+      v.classList.toggle("quieta", quieta);
+      pausa.innerHTML = quieta ? ICONO_PLAY : ICONO_PAUSA;
+      pausa.title = quieta ? "Seguir con las fotos" : "Detener las fotos";
+      pausa.setAttribute("aria-label", pausa.title);
+    }
+    pintarPausa();
+    pausa.addEventListener("click", function () { quieta = !quieta; guardar("tejidos:quieto", quieta); pintarPausa(); });
     relojVitrina = setInterval(function () {
-      var fs = v.querySelectorAll(".vitrina__fotos figure"), ps = v.querySelectorAll(".vitrina__puntos i");
+      var fs = v.querySelectorAll(".vitrina__fotos figure"), ps = v.querySelectorAll(".vitrina__puntos i"), ns = v.querySelectorAll(".vitrina__nombre span");
       if (!fs.length || !document.body.contains(v)) { clearInterval(relojVitrina); return; }
-      if (chk.checked) return;
+      if (quieta) return;
       fs.forEach(function (f) { f.classList.remove("sale"); });
-      fs[k].classList.add("sale"); fs[k].classList.remove("ver"); if (ps[k]) ps[k].classList.remove("on");
+      fs[k].classList.add("sale"); fs[k].classList.remove("ver"); ps[k].classList.remove("on"); ns[k].classList.remove("on");
       k = (k + 1) % fs.length;
-      fs[k].classList.add("ver"); if (ps[k]) ps[k].classList.add("on");
+      fs[k].classList.add("ver"); ps[k].classList.add("on"); ns[k].classList.add("on");
     }, 4000);
   }
   function entrada(id, txt, href, boton, color) {
@@ -239,17 +245,17 @@
       '<a class="boton boton--' + color + '" href="' + href + '">' + boton + "</a></div>";
   }
   function inicio() {
+    var fotos = VITRINA.map(function (id) { return porId(TODOS, id); }).filter(Boolean);
     return '<section class="vitrina" aria-label="Portada">' +
-      '<div class="vitrina__fotos">' + VITRINA.map(function (id, i) {
-        var p = porId(TODOS, id);
-        return p ? '<figure class="' + (i === 0 ? "ver" : "") + '"><img src="' + esc(p.foto) + '" alt="' + esc(p.titulo) + ', imagen referencial"' + (i ? ' loading="lazy"' : "") + ">" +
-          "<figcaption>" + esc(p.titulo) + " · Imagen referencial</figcaption></figure>" : "";
-      }).join("") + "</div>" +
+      '<div class="vitrina__fotos">' + fotos.map(function (p, i) {
+        return '<figure class="' + (i === 0 ? "ver" : "") + '"><img src="' + esc(p.foto) + '" alt="' + esc(p.titulo) + ', imagen referencial"' + (i ? ' loading="lazy"' : "") + "></figure>";
+      }).join("") +
+      '<div class="vitrina__pie"><div class="vitrina__nombre">' + fotos.map(function (p, i) { return '<span class="' + (i === 0 ? "on" : "") + '">' + esc(p.titulo) + " · Imagen referencial</span>"; }).join("") + "</div>" +
+      '<div class="vitrina__control"><span class="vitrina__puntos" aria-hidden="true">' + fotos.map(function (p, i) { return '<i class="' + (i === 0 ? "on" : "") + '"></i>'; }).join("") + "</span>" +
+      '<button type="button" id="pausa-fotos" aria-label="Detener las fotos">' + ICONO_PAUSA + "</button></div></div></div>" +
       '<div class="vitrina__caja"><h1>Aprender a tejer, con calma y paso a paso.</h1>' +
       "<p>Palillos y crochet, con letra grande y para escuchar.</p>" +
-      '<div class="botones"><a class="boton boton--lleno boton--grande" href="#aprender">Empezar a aprender</a><button class="boton boton--escuchar boton--grande" type="button" id="escuchar-inicio" aria-pressed="false">' + ICONO_PLAY + ' Escuchar</button></div>' +
-      '<label class="quieto"><input type="checkbox" id="quieto"> Detener el movimiento</label></div>' +
-      '<div class="vitrina__puntos" aria-hidden="true">' + VITRINA.map(function (id, i) { return '<i class="' + (i === 0 ? "on" : "") + '"></i>'; }).join("") + "</div>" +
+      '<div class="botones"><a class="boton boton--lleno boton--grande" href="#aprender">Empezar a aprender</a><button class="boton boton--escuchar boton--grande" type="button" id="escuchar-inicio" aria-pressed="false">' + ICONO_PLAY + ' Escuchar</button></div></div>' +
       '</section><div class="marco vista vista--inicio">' +
       '<h2>¿Por dónde quiere empezar?</h2><div class="entradas">' +
       entrada("cuadrado-abuela", "Lecciones de palillos y crochet, paso a paso.", "#aprender", "Ir a aprender", "azul") +
