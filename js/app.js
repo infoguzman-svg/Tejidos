@@ -272,6 +272,15 @@
       "</div>";
   }
 
+  // Caluga de cada punto básico: cuántos puntos urdir (palillos) o su abreviatura (crochet).
+  // El color dice el tipo de cantidad: cualquiera, par, impar o múltiplo.
+  function calugaPunto(p) {
+    var m = p.multiplo || "", clase = !m ? "abrev" : /^Cualquier/.test(m) ? "libre" : /impar/.test(m) ? "impar" : /par de/.test(m) ? "par" : "multiplo";
+    if (!m && !p.abrev) return "";
+    return '<p class="caluga-punto caluga-punto--' + clase + '"><svg viewBox="0 0 24 24" aria-hidden="true">' +
+      (m ? '<path d="M3 20 19 5M21 20 5 5"/><circle cx="19.6" cy="4.4" r="1.6"/><circle cx="4.4" cy="4.4" r="1.6"/>' : '<path d="M5 20 16 8.5c1.6-1.7 1.2-4-.5-4.7-1.8-.7-3.6.8-3.2 2.6"/>') +
+      "</svg><span><small>" + (m ? "Para urdir" : "Abreviatura") + "</small> <b>" + esc(m || p.abrev) + "</b></span></p>";
+  }
   function aprender(t) {
     t = t === "crochet" ? "crochet" : "palillos";
     var F = T[t], hechas = leer(CLAVE, []);
@@ -292,10 +301,10 @@
         ? "Empiece por el peldaño 1 y siga en orden. Cada lección tiene pocos pasos y se puede escuchar."
         : "Los puntos básicos del crochet, uno por uno. Con ellos se tejen todos los patrones de crochet de la página.") + "</p>" + (F.lecciones.length ? ESCALERA.avance(F.lecciones, hechas) : "");
     html += ESCALERA.peldanos(F.lecciones, hechas);
-    html += '<section class="grupo" id="puntos-basicos"><h2>Los puntos básicos' + (t === "crochet" ? " del crochet" : "") + '</h2><p class="suave">' +
+    html += '<section class="grupo puntos-basicos" id="puntos-basicos"><h2>Los puntos básicos' + (t === "crochet" ? " del crochet" : "") + '</h2><p class="suave">' +
       (t === "crochet" ? "Cómo se hace cada punto y cómo se ve." : "Así se ve cada tejido por el lado derecho.") + '</p><div class="muestras">' +
       F.puntos.map(function (p) {
-        return '<article class="muestra-c" id="punto-' + esc(p.id) + '">' + textura(p.tipo, 14, 8) + "<div><h3>" + esc(p.nombre) + '</h3><span class="etiqueta">' + esc(sub(p)) + "</span><ol>" +
+        return '<article class="muestra-c" id="punto-' + esc(p.id) + '">' + textura(p.tipo, 14, 8) + "<div><h3>" + esc(p.nombre) + '</h3>' + calugaPunto(p) + "<ol>" +
           p.como.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + '</ol><p class="suave">' + esc(p.nota) + "</p></div></article>";
       }).join("") + "</div></section>";
     if (t === "crochet") html += '<div class="navegar"><span></span><a class="boton" href="#patrones/crochet">Ver patrones de crochet →</a></div>';

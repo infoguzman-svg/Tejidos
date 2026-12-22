@@ -725,3 +725,21 @@ svg.textura path { stroke: var(--hilo); stroke-width: 2.4; fill: none; stroke-li
   .lanas { border-color: #999; margin-top: 8px; }
   .lanas__detalle { padding-bottom: 8px; }
 }
+
+/* ==========================================================================
+   Puntos básicos (Aprender): títulos en cursiva elegante y caluga tipo etiqueta cosida
+   ========================================================================== */
+.puntos-basicos h2 { font-size: clamp(2rem, 4.4vw, 2.7rem); font-style: italic; color: var(--burdeo); margin-bottom: 6px; }
+.puntos-basicos h2 + .suave { font-family: Lora, Georgia, serif; font-size: 1.35rem; margin-bottom: 22px; }
+.puntos-basicos h2 + .suave::after { content: ""; display: block; width: 132px; margin-top: 14px; border-top: 3px dashed var(--burdeo); opacity: .55; }
+.muestra-c h3 { font-size: 1.75rem; font-style: italic; color: var(--burdeo); margin-bottom: 12px; text-wrap: balance; }
+.menu-puntos__lista button b { font-family: Lora, Georgia, serif; font-style: italic; font-weight: 600; font-size: 1.2em; }
+.caluga-punto { --bt: var(--bt-burdeo); --bt-o: var(--bt-burdeo-o); display: inline-flex; align-items: center; gap: 12px; max-width: 100%; margin: 0 0 14px; padding: 10px 18px 10px 14px; border-radius: 10px; color: #fff;
+  background: var(--bt); outline: 1.5px dashed rgb(255 255 255 / 60%); outline-offset: -5px; box-shadow: 0 3px 0 var(--bt-o), 0 5px 9px rgb(40 25 20 / 20%); line-height: 1.2; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.caluga-punto svg { flex: none; width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; }
+.caluga-punto small { display: block; font-size: .95rem; margin-bottom: 1px; }
+.caluga-punto b { display: block; font-size: 1.15rem; }
+.caluga-punto--libre { --bt: var(--bt-salvia); --bt-o: var(--bt-salvia-o); }
+.caluga-punto--par { --bt: var(--bt-azul); --bt-o: var(--bt-azul-o); }
+.caluga-punto--impar { --bt: var(--bt-mostaza); --bt-o: var(--bt-mostaza-o); }
+.caluga-punto--abrev b { font-size: 1.35rem; }
