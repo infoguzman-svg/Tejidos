@@ -97,10 +97,10 @@ main:focus { outline: none; }
 
 /* Inicio */
 .portada { margin-bottom: 40px; }
-/* Inicio: vitrina con fotos que pasan lento + destacados por nivel */
+/* Inicio: vitrina con fotos que cambian cada 4 segundos + destacados por nivel */
 .vitrina { position: relative; min-height: 440px; border-radius: 22px; overflow: hidden; display: flex; align-items: flex-end; background: var(--linea); }
 .vitrina__fotos { position: absolute; inset: 0; }
-.vitrina__fotos figure { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity 2s ease; }
+.vitrina__fotos figure { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity 1.2s ease; }
 .vitrina__fotos figure.ver { opacity: 1; }
 .vitrina__fotos img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .vitrina__fotos figcaption { position: absolute; left: 8px; bottom: 8px; font-size: 11px; padding: 1px 7px; border-radius: 4px; background: rgb(255 253 248 / 82%); color: #574d46; }

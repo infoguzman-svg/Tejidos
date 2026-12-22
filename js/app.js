@@ -210,8 +210,8 @@
   }
 
   // ---------------------------------------------------------- vistas
-  // Portada: fotos que pasan lento (vitrina) y un patrón destacado por nivel
-  var VITRINA = ["manta-trenzas", "manta-ondas", "osito", "sueter-raglan", "cuadrado-abuela"];
+  // Portada: fotos que cambian cada 4 segundos (vitrina) y un patrón destacado por nivel
+  var VITRINA = ["manta-trenzas", "gorro-trenzas", "manta-ondas", "osito", "sueter-raglan", "bufanda"];
   var DESTACADOS = ["pano", "bolsa-malla", "gorro-trenzas", "osito"];
   var relojVitrina = null;
   function moverVitrina() {
@@ -231,7 +231,7 @@
       fs[k].classList.add("sale"); fs[k].classList.remove("ver"); if (ps[k]) ps[k].classList.remove("on");
       k = (k + 1) % fs.length;
       fs[k].classList.add("ver"); if (ps[k]) ps[k].classList.add("on");
-    }, 8000);
+    }, 4000);
   }
   function entrada(id, txt, href, boton, color) {
     var p = porId(TODOS, id);
