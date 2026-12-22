@@ -383,7 +383,7 @@
   function ampliar(p, que) {
     detener();
     var cont, pt = porId(T[p.tecnica].puntos, p.punto);
-    if (que === "foto") cont = '<div class="zoom__marco"><img src="' + esc(p.foto) + '" alt="' + esc(p.titulo) + ', imagen referencial"></div>' +
+    if (que === "foto") cont = '<div class="zoom__marco"><img src="' + esc(window.COLORES.fotoActual(vista, p)) + '" alt="' + esc(p.titulo) + ', imagen referencial"></div>' +
       '<p class="zoom__pie">' + esc(p.titulo) + ' · Imagen referencial<br><span class="zoom__ayuda">Toque la foto para acercar más. Tóquela otra vez para volver.</span></p>';
     else cont = '<div class="zoom__punto">' + textura(tipoDe(p), 16, 12) + "</div>" +
       '<div class="zoom__pie"><b>' + esc(pt ? pt.nombre : "") + "</b>" + (pt && pt.como ? "<ol>" + pt.como.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ol>" : "") + "</div>";
@@ -512,8 +512,8 @@
       '<path d="M510 11H60C48 11 44 8 32 8 18 8 10 13 10 19 10 22 13 23.5 16 22 20 20 25 19 30 22 38 27 48 27 60 27H510Z" fill="url(#metal)" stroke="#7a5820" stroke-opacity=".5"/><path d="M62 15H510" stroke="#fff" stroke-opacity=".6" stroke-width="1.6"/>' +
       '<g fill="none" stroke-linecap="round"><path d="M92 38C80 28 82 5 90 5S102 24 94 38M112 38C100 28 102 5 110 5S122 24 114 38" stroke="#1b0f0c" stroke-opacity=".35" stroke-width="7.4"/><path class="t1" d="M92 38C80 28 82 5 90 5S102 24 94 38M112 38C100 28 102 5 110 5S122 24 114 38" stroke-width="6"/></g></svg>';
   }
-  function ovillo(o, i, t) {
-    return '<button type="button" class="ovillo" data-ovillo="' + i + '" style="' + hilos(o) + '" aria-pressed="' + (OVILLO_INICIAL[t] === i) + '" aria-label="Colores ' + esc(o.nombre.toLowerCase()) + '" title="' + esc(o.nombre) + '">' +
+  function ovillo(o, i, elegido) {
+    return '<button type="button" class="ovillo" data-ovillo="' + i + '" style="' + hilos(o) + '" aria-pressed="' + elegido + '" aria-label="Colores ' + esc(o.nombre.toLowerCase()) + '" title="' + esc(o.nombre) + '">' +
       '<svg viewBox="2 2 44 44" aria-hidden="true"><circle class="h1" cx="24" cy="24" r="20"/><g fill="none" stroke-width="2.6" stroke-linecap="round"><path class="t2" d="M7 19C16 11 28 8 37 11"/><path class="t3" d="M5 26C16 16 31 13 42 17"/><path class="t4" d="M8 35C13 29 19 25 25 23"/><path class="t5" d="M28 21C26 29 28 37 33 42M34 19C32 27 34 34 39 38"/></g></svg></button>';
   }
   function conectarOvillos() {
@@ -534,7 +534,7 @@
         var n = deTecnica(t).length, nombre = esc(TECNICAS[t].nombre), ir = "#patrones/" + t;
         return '<article class="telar" style="' + hilos(OVILLOS[OVILLO_INICIAL[t]]) + '">' +
           '<a class="telar__tejido" href="' + ir + '" tabindex="-1" aria-hidden="true">' + (t === "crochet" ? tejidoCrochet() : tejidoPalillos()) + "</a>" +
-          '<div class="telar__colores" role="group" aria-label="Colores del dibujo de ' + nombre.toLowerCase() + '"><span>Pruebe otros colores</span><div class="ovillos">' + OVILLOS.map(function (o, i) { return ovillo(o, i, t); }).join("") + "</div></div>" +
+          '<div class="telar__colores" role="group" aria-label="Colores del dibujo de ' + nombre.toLowerCase() + '"><span>Pruebe otros colores</span><div class="ovillos">' + OVILLOS.map(function (o, i) { return ovillo(o, i, OVILLO_INICIAL[t] === i); }).join("") + "</div></div>" +
           '<a class="telar__texto" href="' + ir + '"><b>' + nombre + "</b><span>" + esc(TECNICAS[t].txt) + "</span>" +
           '<span class="telar__n">' + n + ' patrones, de principiante a avanzado</span><span class="boton boton--' + (t === "crochet" ? "azul" : "burdeo") + '">Ver patrones de ' + nombre.toLowerCase() + "</span></a></article>";
       }).join("") + "</div></div>";
@@ -581,7 +581,7 @@
       '<div class="ficha-cabeza"><div><div class="etiquetas"><span class="etiqueta etiqueta--nivel' + claseNivel(p.nivel) + '">' + esc(p.nivel) + '</span> <span class="etiqueta etiqueta--tec">' + esc(TECNICAS[p.tecnica].nombre) + "</span> " +
       etiquetaPrecio(p) + "</div><h1>" + esc(p.titulo) + '</h1><p class="suave">' + esc(p.descripcion) + "</p>" +
       '<div class="acciones"><div class="botones">' + acciones + "</div>" + (p.foto ? muestraMini(p) : "") + "</div></div>" +
-      (p.foto ? foto(p, "foto foto--ficha") : "") + textura(tipoDe(p), 18, 12) + "</div>" +
+      '<div class="ficha-foto">' + (p.foto ? foto(p, "foto foto--ficha") : "") + textura(tipoDe(p), 18, 12) + window.COLORES.panel(p, ovillo) + "</div></div>" +
       '<div class="ficha"><section><h3>Materiales</h3>' + lista(p.materiales) + "</section>" +
       "<section><h3>Tamaño</h3><p>" + esc(p.tamano) + "</p></section>" +
       "<section><h3>Muestra</h3><p>" + esc(p.muestra) + "</p></section></div>";
@@ -901,6 +901,7 @@
         f.addEventListener("click", function () { ampliar(item, f.classList.contains("muestra-mini") ? "punto" : "foto"); });
       });
     }
+    if (h[0] === "patron" && item) window.COLORES.conectar(vista, item);
     if (h[0] === "aprender") conectarAtajos();
     if (h[0] === "patrones" && !h[1]) conectarOvillos();
     moverVitrina();
