@@ -287,16 +287,10 @@
         return '<a href="#aprender' + (k === "crochet" ? "/crochet" : "") + '"' + (k === t ? ' aria-current="page"' : "") + ">" + esc(TECNICAS[k].nombre) + "</a>";
       }).join("") + "</nav>" +
       '<p class="suave">' + (F.lecciones.length
-        ? "Vaya en orden. Cada lección tiene pocos pasos y se puede escuchar."
-        : "Los puntos básicos del crochet, uno por uno. Con ellos se tejen todos los patrones de crochet de la página.") + "</p>";
+        ? "Empiece por el peldaño de abajo y vaya subiendo. Cada lección tiene pocos pasos y se puede escuchar."
+        : "Los puntos básicos del crochet, uno por uno. Con ellos se tejen todos los patrones de crochet de la página.") + "</p>" + (F.lecciones.length ? ESCALERA.avance(F.lecciones, hechas) : "");
     orden.forEach(function (g) {
-      html += '<section class="grupo"><h2>' + esc(g) + '</h2><ul class="filas">';
-      grupos[g].forEach(function (par) {
-        var l = par[0], hecha = hechas.indexOf(l.id) >= 0;
-        html += '<li><a class="fila' + (hecha ? " hecha" : "") + '" href="#leccion/' + l.id + '"><span class="fila__n">' + (hecha ? "✓" : par[1] + 1) + "</span>" +
-          "<div><b>" + esc(l.titulo) + "</b><span>" + esc(l.resumen) + '</span></div><span class="fila__ir" aria-hidden="true">›</span></a></li>';
-      });
-      html += "</ul></section>";
+      html += '<section class="grupo"><h2>' + esc(g) + "</h2>" + ESCALERA.tramo(grupos[g], F.lecciones, hechas) + "</section>";
     });
     html += '<section class="grupo" id="puntos-basicos"><h2>Los puntos básicos' + (t === "crochet" ? " del crochet" : "") + '</h2><p class="suave">' +
       (t === "crochet" ? "Cómo se hace cada punto y cómo se ve." : "Así se ve cada tejido por el lado derecho.") + '</p><div class="muestras">' +
