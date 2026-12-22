@@ -250,7 +250,7 @@
       '<div class="vitrina__fotos">' + fotos.map(function (p, i) {
         return '<figure class="' + (i === 0 ? "ver" : "") + '"><img src="' + esc(p.foto) + '" alt="' + esc(p.titulo) + ', imagen referencial"' + (i ? ' loading="lazy"' : "") + "></figure>";
       }).join("") +
-      '<div class="vitrina__pie"><div class="vitrina__nombre">' + fotos.map(function (p, i) { return '<span class="' + (i === 0 ? "on" : "") + '">' + esc(p.titulo) + " · Imagen referencial</span>"; }).join("") + "</div>" +
+      '<div class="vitrina__pie"><div class="vitrina__nombre">' + fotos.map(function (p, i) { return '<span class="' + (i === 0 ? "on" : "") + '">' + esc(p.titulo.replace(" desde el Cuello", "")) + " · Imagen referencial</span>"; }).join("") + "</div>" +
       '<div class="vitrina__control"><span class="vitrina__puntos" aria-hidden="true">' + fotos.map(function (p, i) { return '<i class="' + (i === 0 ? "on" : "") + '"></i>'; }).join("") + "</span>" +
       '<button type="button" id="pausa-fotos" aria-label="Detener las fotos">' + ICONO_PAUSA + "</button></div></div></div>" +
       '<div class="vitrina__caja"><h1>Aprender a tejer, con calma y paso a paso.</h1>' +

@@ -108,20 +108,21 @@ main:focus { outline: none; }
 .vitrina__caja p { font-size: 1.25rem; color: var(--suave); margin: 0; }
 .vitrina__caja .botones { margin-bottom: 0; }
 /* Pie de la portada: globito con el nombre + globito con los puntos y la pausa */
-.vitrina__pie { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: stretch; gap: 8px; }
-.vitrina__nombre, .vitrina__control { background: rgb(255 253 248 / 82%); color: #574d46; border-radius: 6px; min-height: 38px; }
+.vitrina__pie { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: stretch; gap: 6px; }
+.vitrina__nombre, .vitrina__control { background: rgb(255 253 248 / 82%); color: #574d46; border-radius: 5px; min-height: 28px; }
 /* todos los nombres ocupan el mismo lugar: así el globito de la pausa no se corre con cada foto */
-.vitrina__nombre { display: grid; align-items: center; padding: 3px 10px; font-size: 13px; line-height: 1.3; text-align: center; text-wrap: balance; }
+.vitrina__nombre { display: grid; align-items: center; padding: 2px 8px; font-size: 13px; line-height: 1.25; text-align: center; text-wrap: balance; }
 .vitrina__nombre span { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility .6s; }
 .vitrina__nombre span.on { opacity: 1; visibility: visible; }
-.vitrina__control { flex: none; display: flex; align-items: center; padding-left: 12px; }
+.vitrina__control { flex: none; display: flex; align-items: center; padding-left: 9px; }
 .vitrina__control[hidden] { display: none; }
-.vitrina__puntos { display: flex; gap: 7px; }
-.vitrina__puntos i { width: 10px; height: 10px; border-radius: 50%; background: rgb(87 77 70 / 32%); transition: background .6s; }
+.vitrina__puntos { display: flex; gap: 5px; }
+.vitrina__puntos i { width: 8px; height: 8px; border-radius: 50%; background: rgb(87 77 70 / 32%); transition: background .6s; }
 .vitrina__puntos i.on { background: var(--burdeo); }
-.vitrina__control button { position: relative; display: grid; place-items: center; width: 44px; align-self: stretch; padding: 0; border: 0; background: none; color: var(--burdeo); cursor: pointer; }
-.vitrina__control button::after { content: ""; position: absolute; inset: -6px 0; }
-.vitrina__control svg { width: 24px; height: 24px; fill: currentColor; }
+.vitrina__control button { position: relative; display: grid; place-items: center; width: 32px; align-self: stretch; padding: 0; border: 0; background: none; color: var(--burdeo); cursor: pointer; }
+.vitrina__control button::after { content: ""; position: absolute; inset: -8px -4px -8px -8px; }
+.vitrina__control svg { width: 19px; height: 19px; fill: currentColor; }
+@media (max-width: 600px) { .vitrina__nombre { font-size: 12px; } }
 .sec-titulo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin: 44px 0 16px; }
 .sec-titulo h2 { margin: 0; }
 .sec-titulo a { color: var(--burdeo); font-weight: 700; text-decoration: none; }
