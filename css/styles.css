@@ -649,8 +649,8 @@ svg.textura path { stroke: var(--hilo); stroke-width: 2.4; fill: none; stroke-li
 }
 
 /* ==========================================================================
-   Aprender en escalera (2026-12-21): peldaños tejidos vistos de frente. El
-   primero queda abajo y cada uno es más angosto que el anterior (--i).
+   Aprender en escalera (2026-12-22): peldaños tejidos vistos de frente. El 1
+   va arriba y es el más chico; cada uno es más ancho que el anterior (--i).
    Los peldaños se arman en js/escalera.js.
    ========================================================================== */
 .lana-0 { --pc: #96313f; --pl: #cf7580; --po: #651c28; --pt: #fff; }
@@ -662,7 +662,7 @@ svg.textura path { stroke: var(--hilo); stroke-width: 2.4; fill: none; stroke-li
 .avance { display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 1.1rem; }
 .avance > i { flex: 1; max-width: 340px; height: 16px; border-radius: 8px; background: var(--linea); overflow: hidden; }
 .avance > i > i { display: block; height: 100%; background: #4f7346; }
-.escalera { --paso: 5%; --borde: 2.5%; --achica: .05; list-style: none; margin: 18px 0 46px; padding: 0; display: flex; flex-direction: column-reverse; align-items: center; position: relative; }
+.escalera { --paso: 3.4%; --borde: 1.7%; --achica: .034; list-style: none; margin: 18px 0 46px; padding: 0; display: flex; flex-direction: column; align-items: center; position: relative; }
 .escalera::after { content: ""; position: absolute; left: 1%; right: 1%; bottom: -16px; height: 30px; background: rgb(60 35 25 / 26%); filter: blur(12px); border-radius: 50%; }
 .escalera li { position: relative; z-index: 1; width: calc(100% - var(--i) * var(--paso)); }
 .escalera li:focus-within { z-index: 2; }
@@ -678,10 +678,11 @@ svg.textura path { stroke: var(--hilo); stroke-width: 2.4; fill: none; stroke-li
 .peldano__n { font: 600 2.5rem/1 Lora, Georgia, serif; min-width: 1.2em; text-align: center; }
 .peldano__dibujo { flex: none; width: 70px; height: 70px; border-radius: 50%; background: #fffaf0; box-shadow: inset 0 0 0 3px #ecdcc2, 0 4px 0 #cbb698, 0 7px 9px rgb(0 0 0 / 28%); }
 .peldano__texto b { display: block; font-size: 1.35rem; line-height: 1.2; }
+.peldano__texto small { display: block; font-size: 1rem; line-height: 1.2; margin-bottom: 3px; }
 .peldano__texto span { display: block; font-size: 1.1rem; line-height: 1.3; margin-top: 3px; }
 .peldano__aviso { font-weight: 700; font-size: 1rem; line-height: 1.2; padding: 6px 13px; border-radius: 16px; background: #fffaf0; color: #33261f; }
 @media (max-width: 760px) {
-  .escalera { --paso: 2.4%; --borde: 1.2%; --achica: .024; }
+  .escalera { --paso: 1.4%; --borde: .7%; --achica: .014; }
   .peldano__huella { height: 24px; }
   .peldano__frente { grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; padding: 12px; }
   .peldano__guia { flex-direction: column; gap: 8px; }

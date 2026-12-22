@@ -268,12 +268,8 @@
 
   function aprender(t) {
     t = t === "crochet" ? "crochet" : "palillos";
-    var F = T[t], hechas = leer(CLAVE, []), grupos = {}, orden = [];
+    var F = T[t], hechas = leer(CLAVE, []);
     function sub(p) { return p.multiplo || (p.abrev ? "Abreviatura: " + p.abrev : ""); }
-    F.lecciones.forEach(function (l, i) {
-      if (!grupos[l.grupo]) { grupos[l.grupo] = []; orden.push(l.grupo); }
-      grupos[l.grupo].push([l, i]);
-    });
     var html = '<div class="marco vista"><div class="cabeza-aprender"><h1>Aprender a tejer</h1>' +
       '<div class="atajos"><button type="button" class="boton atajo" id="ver-abrev" data-tec="' + t + '"><span aria-hidden="true">Ab</span> Abreviaturas</button>' +
       '<details class="menu-puntos"><summary class="boton atajo"><span aria-hidden="true">✦</span> Puntos básicos <i aria-hidden="true">▾</i></summary>' +
@@ -287,11 +283,9 @@
         return '<a href="#aprender' + (k === "crochet" ? "/crochet" : "") + '"' + (k === t ? ' aria-current="page"' : "") + ">" + esc(TECNICAS[k].nombre) + "</a>";
       }).join("") + "</nav>" +
       '<p class="suave">' + (F.lecciones.length
-        ? "Empiece por el peldaño de abajo y vaya subiendo. Cada lección tiene pocos pasos y se puede escuchar."
+        ? "Empiece por el peldaño 1 y siga en orden. Cada lección tiene pocos pasos y se puede escuchar."
         : "Los puntos básicos del crochet, uno por uno. Con ellos se tejen todos los patrones de crochet de la página.") + "</p>" + (F.lecciones.length ? ESCALERA.avance(F.lecciones, hechas) : "");
-    orden.forEach(function (g) {
-      html += '<section class="grupo"><h2>' + esc(g) + "</h2>" + ESCALERA.tramo(grupos[g], F.lecciones, hechas) + "</section>";
-    });
+    html += ESCALERA.peldanos(F.lecciones, hechas);
     html += '<section class="grupo" id="puntos-basicos"><h2>Los puntos básicos' + (t === "crochet" ? " del crochet" : "") + '</h2><p class="suave">' +
       (t === "crochet" ? "Cómo se hace cada punto y cómo se ve." : "Así se ve cada tejido por el lado derecho.") + '</p><div class="muestras">' +
       F.puntos.map(function (p) {

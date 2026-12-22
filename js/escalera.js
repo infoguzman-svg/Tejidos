@@ -73,20 +73,20 @@
     return '<p class="avance"><span>Lleva ' + n + " de " + lecciones.length + ' peldaños</span><i aria-hidden="true"><i style="width:' + (100 * n / lecciones.length) + '%"></i></i></p>';
   }
 
-  // pares: [[leccion, posición en la lista completa], ...]. El primer peldaño queda abajo.
-  function tramo(pares, lecciones, hechas) {
+  // Una sola escalera, en orden: la lección 1 arriba (la más chica) y la última abajo (la más grande).
+  function peldanos(lecciones, hechas) {
     var sigue = lecciones.filter(function (l) { return hechas.indexOf(l.id) < 0; })[0];
     var empezo = lecciones.some(function (l) { return hechas.indexOf(l.id) >= 0; });
-    return '<ol class="escalera">' + pares.map(function (par, k) {
-      var l = par[0], hecha = hechas.indexOf(l.id) >= 0;
+    return '<ol class="escalera">' + lecciones.map(function (l, k) {
+      var hecha = hechas.indexOf(l.id) >= 0;
       var aviso = hecha ? "✓ Aprendida" : l === sigue ? (empezo ? "Siga aquí" : "Empiece aquí") : "";
-      return '<li style="--i:' + k + '"><a class="peldano lana-' + par[1] % 6 + '" href="#leccion/' + esc(l.id) + '">' +
+      return '<li style="--i:' + (lecciones.length - 1 - k) + '"><a class="peldano lana-' + k % 6 + '" href="#leccion/' + esc(l.id) + '">' +
         '<span class="peldano__huella" aria-hidden="true"></span><span class="peldano__frente">' +
-        '<span class="peldano__guia"><span class="peldano__n">' + (par[1] + 1) + '</span><svg class="peldano__dibujo" viewBox="-8 -8 80 80" aria-hidden="true">' + (DIBUJOS[l.id] || OVILLO) + "</svg></span>" +
-        '<span class="peldano__texto"><b>' + esc(l.titulo) + "</b><span>" + esc(l.resumen) + "</span></span>" +
+        '<span class="peldano__guia"><span class="peldano__n">' + (k + 1) + '</span><svg class="peldano__dibujo" viewBox="-8 -8 80 80" aria-hidden="true">' + (DIBUJOS[l.id] || OVILLO) + "</svg></span>" +
+        '<span class="peldano__texto"><small>' + esc(l.grupo) + "</small><b>" + esc(l.titulo) + "</b><span>" + esc(l.resumen) + "</span></span>" +
         (aviso ? '<span class="peldano__aviso">' + aviso + "</span>" : "") + "</span></a></li>";
     }).join("") + "</ol>";
   }
 
-  window.ESCALERA = { avance: avance, tramo: tramo };
+  window.ESCALERA = { avance: avance, peldanos: peldanos };
 })();
